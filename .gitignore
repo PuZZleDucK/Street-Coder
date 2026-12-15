@@ -1,0 +1,28 @@
+# The public game is the complete, unbundled application in dist/.
+# Keep the art workshop, render queues and local production ledger private.
+/animation/
+/tools/
+/reviews/
+/*-stance.webp
+/PRODUCTION.md
+/REQUIREMENTS.md
+/CHARACTER-ANIMATION.md
+
+# Ship portable tests and the finished attack sheet, not working captures.
+/qa/*
+!/qa/rules.cjs
+!/qa/joins.cjs
+!/qa/movelab/
+/qa/movelab/*
+!/qa/movelab/cadence.cjs
+!/qa/movelab/facing.cjs
+!/qa/props/
+/qa/props/*
+!/qa/props/final.jpg
+
+.env
+.env.*
+*.log
+__pycache__/
+.DS_Store
+Thumbs.db
