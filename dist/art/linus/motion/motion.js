@@ -34,7 +34,9 @@ loadReels({
     "air-impact": "air-hit",
     "stride": {
       "advance": 305.0
-    }
+    },
+    "victory2": "victory2",
+    "victory3": "victory3"
   },
   "frames": {
     "N": {
@@ -79,15 +81,6 @@ loadReels({
         243.24
       ],
       "x": 2048,
-      "y": 0,
-      "page": 0
-    },
-    "V": {
-      "palm": [
-        201.44,
-        167.33
-      ],
-      "x": 2560,
       "y": 0,
       "page": 0
     },
@@ -1045,69 +1038,6 @@ loadReels({
       "y": 3408,
       "page": 1
     },
-    "victory:0002": {
-      "palm": [
-        208.79,
-        226.5
-      ],
-      "x": 0,
-      "y": 0,
-      "page": 2
-    },
-    "victory:0004": {
-      "palm": [
-        200.15,
-        192.65
-      ],
-      "x": 512,
-      "y": 0,
-      "page": 2
-    },
-    "victory:0006": {
-      "palm": [
-        198.23,
-        177.23
-      ],
-      "x": 1024,
-      "y": 0,
-      "page": 2
-    },
-    "victory:0007": {
-      "palm": [
-        197.32,
-        171.9
-      ],
-      "x": 1536,
-      "y": 0,
-      "page": 2
-    },
-    "victory:0009": {
-      "palm": [
-        198.43,
-        168.59
-      ],
-      "x": 2048,
-      "y": 0,
-      "page": 2
-    },
-    "victory:0012": {
-      "palm": [
-        198.86,
-        168.64
-      ],
-      "x": 2560,
-      "y": 0,
-      "page": 2
-    },
-    "victory:0020": {
-      "palm": [
-        199.63,
-        167.69
-      ],
-      "x": 3072,
-      "y": 0,
-      "page": 2
-    },
     "break:0024": {
       "palm": [
         196.68,
@@ -1287,6 +1217,483 @@ loadReels({
       "x": 1024,
       "y": 1704,
       "page": 2
+    },
+    "V": {
+      "palm": [
+        138.15,
+        146.11
+      ],
+      "x": 0,
+      "y": 0,
+      "page": 3
+    },
+    "Y": {
+      "palm": [
+        307.62,
+        75.96
+      ],
+      "x": 473,
+      "y": 0,
+      "page": 3
+    },
+    "Z": {
+      "palm": [
+        277.9,
+        273.65
+      ],
+      "x": 946,
+      "y": 0,
+      "page": 3
+    },
+    "victory:0003": {
+      "palm": [
+        212.88,
+        243.76
+      ],
+      "x": 1419,
+      "y": 0,
+      "page": 3
+    },
+    "victory:0005": {
+      "palm": [
+        207.67,
+        242.91
+      ],
+      "x": 1892,
+      "y": 0,
+      "page": 3
+    },
+    "victory:0007": {
+      "palm": [
+        199.7,
+        240.48
+      ],
+      "x": 2365,
+      "y": 0,
+      "page": 3
+    },
+    "victory:0009": {
+      "palm": [
+        191.54,
+        236.46
+      ],
+      "x": 2838,
+      "y": 0,
+      "page": 3
+    },
+    "victory:0011": {
+      "palm": [
+        181.21,
+        230.47
+      ],
+      "x": 3311,
+      "y": 0,
+      "page": 3
+    },
+    "victory:0013": {
+      "palm": [
+        171.67,
+        223.3
+      ],
+      "x": 0,
+      "y": 530,
+      "page": 3
+    },
+    "victory:0014": {
+      "palm": [
+        166.49,
+        217.1
+      ],
+      "x": 473,
+      "y": 530,
+      "page": 3
+    },
+    "victory:0015": {
+      "palm": [
+        162.89,
+        214.49
+      ],
+      "x": 946,
+      "y": 530,
+      "page": 3
+    },
+    "victory:0016": {
+      "palm": [
+        158.9,
+        208.52
+      ],
+      "x": 1419,
+      "y": 530,
+      "page": 3
+    },
+    "victory:0018": {
+      "palm": [
+        151.36,
+        195.44
+      ],
+      "x": 1892,
+      "y": 530,
+      "page": 3
+    },
+    "victory:0019": {
+      "palm": [
+        148.96,
+        189.86
+      ],
+      "x": 2365,
+      "y": 530,
+      "page": 3
+    },
+    "victory:0020": {
+      "palm": [
+        145.77,
+        183.32
+      ],
+      "x": 2838,
+      "y": 530,
+      "page": 3
+    },
+    "victory:0021": {
+      "palm": [
+        143.37,
+        177.37
+      ],
+      "x": 3311,
+      "y": 530,
+      "page": 3
+    },
+    "victory:0022": {
+      "palm": [
+        139.39,
+        170.47
+      ],
+      "x": 0,
+      "y": 1060,
+      "page": 3
+    },
+    "victory:0024": {
+      "palm": [
+        135.42,
+        159.21
+      ],
+      "x": 473,
+      "y": 1060,
+      "page": 3
+    },
+    "victory:0026": {
+      "palm": [
+        132.63,
+        150.48
+      ],
+      "x": 946,
+      "y": 1060,
+      "page": 3
+    },
+    "victory:0030": {
+      "palm": [
+        133.79,
+        147.48
+      ],
+      "x": 1419,
+      "y": 1060,
+      "page": 3
+    },
+    "victory2:0009": {
+      "palm": [
+        221.72,
+        245.82
+      ],
+      "x": 1892,
+      "y": 1060,
+      "page": 3
+    },
+    "victory2:0010": {
+      "palm": [
+        227.51,
+        244.07
+      ],
+      "x": 2365,
+      "y": 1060,
+      "page": 3
+    },
+    "victory2:0012": {
+      "palm": [
+        238.22,
+        248.8
+      ],
+      "x": 2838,
+      "y": 1060,
+      "page": 3
+    },
+    "victory2:0014": {
+      "palm": [
+        253.4,
+        251.74
+      ],
+      "x": 3311,
+      "y": 1060,
+      "page": 3
+    },
+    "victory2:0016": {
+      "palm": [
+        259.62,
+        253.13
+      ],
+      "x": 0,
+      "y": 1590,
+      "page": 3
+    },
+    "victory2:0018": {
+      "palm": [
+        264.5,
+        256.41
+      ],
+      "x": 473,
+      "y": 1590,
+      "page": 3
+    },
+    "victory2:0020": {
+      "palm": [
+        267.59,
+        260.93
+      ],
+      "x": 946,
+      "y": 1590,
+      "page": 3
+    },
+    "victory2:0023": {
+      "palm": [
+        273.47,
+        262.8
+      ],
+      "x": 1419,
+      "y": 1590,
+      "page": 3
+    },
+    "victory2:0027": {
+      "palm": [
+        282.81,
+        269.68
+      ],
+      "x": 1892,
+      "y": 1590,
+      "page": 3
+    },
+    "victory2:0031": {
+      "palm": [
+        288.57,
+        265.59
+      ],
+      "x": 2365,
+      "y": 1590,
+      "page": 3
+    },
+    "victory2:0034": {
+      "palm": [
+        282.71,
+        248.66
+      ],
+      "x": 2838,
+      "y": 1590,
+      "page": 3
+    },
+    "victory2:0037": {
+      "palm": [
+        273.74,
+        215.56
+      ],
+      "x": 3311,
+      "y": 1590,
+      "page": 3
+    },
+    "victory2:0038": {
+      "palm": [
+        268.34,
+        186.05
+      ],
+      "x": 0,
+      "y": 2120,
+      "page": 3
+    },
+    "victory2:0040": {
+      "palm": [
+        265.62,
+        148.97
+      ],
+      "x": 473,
+      "y": 2120,
+      "page": 3
+    },
+    "victory2:0041": {
+      "palm": [
+        267.37,
+        132.88
+      ],
+      "x": 946,
+      "y": 2120,
+      "page": 3
+    },
+    "victory2:0042": {
+      "palm": [
+        277.58,
+        102.97
+      ],
+      "x": 1419,
+      "y": 2120,
+      "page": 3
+    },
+    "victory2:0044": {
+      "palm": [
+        290.02,
+        80.21
+      ],
+      "x": 1892,
+      "y": 2120,
+      "page": 3
+    },
+    "victory3:0008": {
+      "palm": [
+        214.96,
+        238.55
+      ],
+      "x": 2365,
+      "y": 2120,
+      "page": 3
+    },
+    "victory3:0010": {
+      "palm": [
+        214.33,
+        231.91
+      ],
+      "x": 2838,
+      "y": 2120,
+      "page": 3
+    },
+    "victory3:0012": {
+      "palm": [
+        215.15,
+        228.93
+      ],
+      "x": 3311,
+      "y": 2120,
+      "page": 3
+    },
+    "victory3:0014": {
+      "palm": [
+        214.52,
+        229.11
+      ],
+      "x": 0,
+      "y": 2650,
+      "page": 3
+    },
+    "victory3:0016": {
+      "palm": [
+        213.89,
+        230.1
+      ],
+      "x": 473,
+      "y": 2650,
+      "page": 3
+    },
+    "victory3:0018": {
+      "palm": [
+        213.72,
+        235.59
+      ],
+      "x": 946,
+      "y": 2650,
+      "page": 3
+    },
+    "victory3:0020": {
+      "palm": [
+        222.18,
+        255.01
+      ],
+      "x": 1419,
+      "y": 2650,
+      "page": 3
+    },
+    "victory3:0022": {
+      "palm": [
+        235.01,
+        277.77
+      ],
+      "x": 1892,
+      "y": 2650,
+      "page": 3
+    },
+    "victory3:0024": {
+      "palm": [
+        250.93,
+        289.28
+      ],
+      "x": 2365,
+      "y": 2650,
+      "page": 3
+    },
+    "victory3:0026": {
+      "palm": [
+        263.66,
+        291.67
+      ],
+      "x": 2838,
+      "y": 2650,
+      "page": 3
+    },
+    "victory3:0028": {
+      "palm": [
+        278.25,
+        292.31
+      ],
+      "x": 3311,
+      "y": 2650,
+      "page": 3
+    },
+    "victory3:0030": {
+      "palm": [
+        282.42,
+        276.35
+      ],
+      "x": 0,
+      "y": 3180,
+      "page": 3
+    },
+    "victory3:0032": {
+      "palm": [
+        281.24,
+        272.91
+      ],
+      "x": 473,
+      "y": 3180,
+      "page": 3
+    },
+    "victory3:0034": {
+      "palm": [
+        277.84,
+        273.48
+      ],
+      "x": 946,
+      "y": 3180,
+      "page": 3
+    },
+    "victory3:0036": {
+      "palm": [
+        278.11,
+        273.5
+      ],
+      "x": 1419,
+      "y": 3180,
+      "page": 3
+    },
+    "victory3:0038": {
+      "palm": [
+        277.83,
+        274.07
+      ],
+      "x": 1892,
+      "y": 3180,
+      "page": 3
     }
   },
   "clips": {
@@ -1879,27 +2286,48 @@ loadReels({
       "air": false,
       "loop": false,
       "trim": false,
+      "camera": "864x1152:pivot",
       "frames": [
         "N",
-        "victory:0002",
-        "victory:0004",
-        "victory:0006",
+        "victory:0003",
+        "victory:0005",
         "victory:0007",
         "victory:0009",
-        "victory:0012",
+        "victory:0011",
+        "victory:0013",
+        "victory:0014",
+        "victory:0015",
+        "victory:0016",
+        "victory:0018",
+        "victory:0019",
         "victory:0020",
+        "victory:0021",
+        "victory:0022",
+        "victory:0024",
+        "victory:0026",
+        "victory:0030",
         "V"
       ],
       "times": [
-        0.06888889,
-        0.06888889,
-        0.06888889,
-        0.06888889,
-        0.06888889,
-        0.06888889,
-        0.06888889,
-        0.06888889,
-        0.06888889
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158
       ]
     },
     "break": {
@@ -2031,6 +2459,108 @@ loadReels({
         0.0175,
         0.0
       ]
+    },
+    "victory2": {
+      "from": "N",
+      "to": "Y",
+      "duration": 0.62,
+      "role": "victory2",
+      "air": false,
+      "loop": false,
+      "trim": false,
+      "camera": "864x1152:backstep",
+      "frames": [
+        "N",
+        "victory2:0009",
+        "victory2:0010",
+        "victory2:0012",
+        "victory2:0014",
+        "victory2:0016",
+        "victory2:0018",
+        "victory2:0020",
+        "victory2:0023",
+        "victory2:0027",
+        "victory2:0031",
+        "victory2:0034",
+        "victory2:0037",
+        "victory2:0038",
+        "victory2:0040",
+        "victory2:0041",
+        "victory2:0042",
+        "victory2:0044",
+        "Y"
+      ],
+      "times": [
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158,
+        0.03263158
+      ]
+    },
+    "victory3": {
+      "from": "N",
+      "to": "Z",
+      "duration": 0.62,
+      "role": "victory3",
+      "air": false,
+      "loop": false,
+      "trim": false,
+      "camera": "864x1152:backstep",
+      "frames": [
+        "N",
+        "victory3:0008",
+        "victory3:0010",
+        "victory3:0012",
+        "victory3:0014",
+        "victory3:0016",
+        "victory3:0018",
+        "victory3:0020",
+        "victory3:0022",
+        "victory3:0024",
+        "victory3:0026",
+        "victory3:0028",
+        "victory3:0030",
+        "victory3:0032",
+        "victory3:0034",
+        "victory3:0036",
+        "victory3:0038",
+        "Z"
+      ],
+      "times": [
+        0.03444444,
+        0.03444444,
+        0.03444444,
+        0.03444444,
+        0.03444444,
+        0.03444444,
+        0.03444444,
+        0.03444444,
+        0.03444444,
+        0.03444444,
+        0.03444444,
+        0.03444444,
+        0.03444444,
+        0.03444444,
+        0.03444444,
+        0.03444444,
+        0.03444444,
+        0.03444444
+      ]
     }
   },
   "walkSpeed": {
@@ -2049,6 +2579,10 @@ loadReels({
     {
       "file": "page-2.png",
       "pageRev": "52b1f1d9f96e8e79"
+    },
+    {
+      "file": "victories.webp",
+      "pageRev": "4068b4ebacd517cc"
     }
   ],
   "groundLine": 476,
@@ -2274,14 +2808,15 @@ loadReels({
       ],
       "victory": [
         {
-          "scale": 0.992751,
-          "matches": 31,
-          "inliers": 18
+          "scale": 1.002619,
+          "matches": 40,
+          "inliers": 35,
+          "registrationRatio": 0.856505
         },
         {
-          "scale": 0.999208,
-          "matches": 43,
-          "inliers": 36
+          "scale": 0.997147,
+          "matches": 56,
+          "inliers": 46
         }
       ],
       "break": [
@@ -2338,6 +2873,32 @@ loadReels({
           "inliers": 13,
           "registrationRatio": 0.84
         }
+      ],
+      "victory2": [
+        {
+          "scale": 1.008507,
+          "matches": 36,
+          "inliers": 20,
+          "registrationRatio": 0.762473
+        },
+        {
+          "scale": 1.004318,
+          "matches": 38,
+          "inliers": 30
+        }
+      ],
+      "victory3": [
+        {
+          "scale": 1.022664,
+          "matches": 41,
+          "inliers": 21,
+          "registrationRatio": 0.762473
+        },
+        {
+          "scale": 0.997466,
+          "matches": 51,
+          "inliers": 44
+        }
       ]
     },
     "frames": {
@@ -2362,11 +2923,6 @@ loadReels({
         "despill": true
       },
       "A": {
-        "uniformScale": 1,
-        "groundShift": 0,
-        "despill": true
-      },
-      "V": {
         "uniformScale": 1,
         "groundShift": 0,
         "despill": true
@@ -2901,41 +3457,6 @@ loadReels({
         "groundShift": 0,
         "despill": true
       },
-      "victory:0002": {
-        "uniformScale": 0.992751,
-        "groundShift": 1,
-        "despill": true
-      },
-      "victory:0004": {
-        "uniformScale": 0.993827,
-        "groundShift": 0,
-        "despill": true
-      },
-      "victory:0006": {
-        "uniformScale": 0.994903,
-        "groundShift": 0,
-        "despill": true
-      },
-      "victory:0007": {
-        "uniformScale": 0.99598,
-        "groundShift": 1,
-        "despill": true
-      },
-      "victory:0009": {
-        "uniformScale": 0.997056,
-        "groundShift": 0,
-        "despill": true
-      },
-      "victory:0012": {
-        "uniformScale": 0.998132,
-        "groundShift": 0,
-        "despill": true
-      },
-      "victory:0020": {
-        "uniformScale": 0.999208,
-        "groundShift": 0,
-        "despill": true
-      },
       "break:0024": {
         "uniformScale": 0.968615,
         "groundShift": 1,
@@ -3033,6 +3554,271 @@ loadReels({
       },
       "air-hit:0018": {
         "uniformScale": 1.01788,
+        "groundShift": 0,
+        "despill": true
+      },
+      "V": {
+        "uniformScale": 1,
+        "groundShift": 1,
+        "despill": true
+      },
+      "Y": {
+        "uniformScale": 1,
+        "groundShift": 2,
+        "despill": true
+      },
+      "Z": {
+        "uniformScale": 1,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory:0003": {
+        "uniformScale": 1.002619,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory:0005": {
+        "uniformScale": 1.002277,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory:0007": {
+        "uniformScale": 1.001935,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory:0009": {
+        "uniformScale": 1.001593,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory:0011": {
+        "uniformScale": 1.001251,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory:0013": {
+        "uniformScale": 1.000909,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory:0014": {
+        "uniformScale": 1.000567,
+        "groundShift": -1,
+        "despill": true
+      },
+      "victory:0015": {
+        "uniformScale": 1.000225,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory:0016": {
+        "uniformScale": 0.999883,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory:0018": {
+        "uniformScale": 0.999541,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory:0019": {
+        "uniformScale": 0.999199,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory:0020": {
+        "uniformScale": 0.998857,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory:0021": {
+        "uniformScale": 0.998515,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory:0022": {
+        "uniformScale": 0.998173,
+        "groundShift": 3,
+        "despill": true
+      },
+      "victory:0024": {
+        "uniformScale": 0.997831,
+        "groundShift": 4,
+        "despill": true
+      },
+      "victory:0026": {
+        "uniformScale": 0.997489,
+        "groundShift": 2,
+        "despill": true
+      },
+      "victory:0030": {
+        "uniformScale": 0.997147,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory2:0009": {
+        "uniformScale": 1.008507,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory2:0010": {
+        "uniformScale": 1.008245,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory2:0012": {
+        "uniformScale": 1.007983,
+        "groundShift": 3,
+        "despill": true
+      },
+      "victory2:0014": {
+        "uniformScale": 1.007722,
+        "groundShift": 6,
+        "despill": true
+      },
+      "victory2:0016": {
+        "uniformScale": 1.00746,
+        "groundShift": 7,
+        "despill": true
+      },
+      "victory2:0018": {
+        "uniformScale": 1.007198,
+        "groundShift": 9,
+        "despill": true
+      },
+      "victory2:0020": {
+        "uniformScale": 1.006936,
+        "groundShift": 10,
+        "despill": true
+      },
+      "victory2:0023": {
+        "uniformScale": 1.006674,
+        "groundShift": 3,
+        "despill": true
+      },
+      "victory2:0027": {
+        "uniformScale": 1.006413,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory2:0031": {
+        "uniformScale": 1.006151,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory2:0034": {
+        "uniformScale": 1.005889,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory2:0037": {
+        "uniformScale": 1.005627,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory2:0038": {
+        "uniformScale": 1.005365,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory2:0040": {
+        "uniformScale": 1.005103,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory2:0041": {
+        "uniformScale": 1.004842,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory2:0042": {
+        "uniformScale": 1.00458,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory2:0044": {
+        "uniformScale": 1.004318,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory3:0008": {
+        "uniformScale": 1.022664,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory3:0010": {
+        "uniformScale": 1.020984,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory3:0012": {
+        "uniformScale": 1.019304,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory3:0014": {
+        "uniformScale": 1.017624,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory3:0016": {
+        "uniformScale": 1.015945,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory3:0018": {
+        "uniformScale": 1.014265,
+        "groundShift": -1,
+        "despill": true
+      },
+      "victory3:0020": {
+        "uniformScale": 1.012585,
+        "groundShift": 7,
+        "despill": true
+      },
+      "victory3:0022": {
+        "uniformScale": 1.010905,
+        "groundShift": 14,
+        "despill": true
+      },
+      "victory3:0024": {
+        "uniformScale": 1.009225,
+        "groundShift": 7,
+        "despill": true
+      },
+      "victory3:0026": {
+        "uniformScale": 1.007545,
+        "groundShift": -1,
+        "despill": true
+      },
+      "victory3:0028": {
+        "uniformScale": 1.005865,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory3:0030": {
+        "uniformScale": 1.004185,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory3:0032": {
+        "uniformScale": 1.002506,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory3:0034": {
+        "uniformScale": 1.000826,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory3:0036": {
+        "uniformScale": 0.999146,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory3:0038": {
+        "uniformScale": 0.997466,
         "groundShift": 0,
         "despill": true
       }
@@ -3140,6 +3926,14 @@ loadReels({
     "air-hit": {
       "trimFirst": true,
       "trimLast": true
+    },
+    "victory2": {
+      "trimFirst": false,
+      "trimLast": false
+    },
+    "victory3": {
+      "trimFirst": false,
+      "trimLast": false
     }
   },
   "preview": false

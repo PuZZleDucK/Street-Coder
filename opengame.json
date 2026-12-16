@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opengame.io/schema/opengame.json",
+  "title": "Street Coder",
+  "tagline": "Parry packets, chain commands and force-push your rivals across the arena.",
+  "description": "Choose one of six programmers and fight through five rivals with punch cards, Python snakes and Git commands. Chain moves, parry incoming packets and keep your code from overheating. Between bouts, squash bugs and reconnect servers.",
+  "genre": "fighting",
+  "kind": "game",
+  "build": {
+    "output": "dist"
+  },
+  "controls": ["keyboard", "mouse"],
+  "players": {
+    "mode": "single"
+  }
+}

@@ -6,6 +6,7 @@ const ids=['ada','dennis','grace','guido','linus','margaret'],reels={};
 const sources=['combat.js','coach.js','lessons.js','lab.js',...ids.map(id=>'art/'+id+'/motion/motion.js')];
 const source=sources.map(name=>fs.readFileSync('dist/'+name,'utf8')).join('\n');
 vm.runInNewContext(source+'\n('+suite.toString()+')()',{
+ allVictories:process.argv.includes('--all-victories'),
  assert,console,ids,reels,loadReels:meta=>reels[meta.id]={meta,pages:[{complete:true,naturalWidth:1,decoded:true}]},
  music:{scene(){}},warm(){},window:{music:{scene(){}}},localStorage:{},sfx(){},change(){},mode:'lab',selected:0,
  TAU:Math.PI*2,clamp:(v,l=0,h=1)=>Math.max(l,Math.min(h,v)),
@@ -21,6 +22,7 @@ function suite(){
   rate=hz;
   for(let i=0;i<6;i++){
    m.open(i,false);
+   if(allVictories)assert.deepEqual(m.list.slice(-3).map(r=>r.id),['victory','victory2','victory3']);
    if(half)m.slow();
    m.key('cycle');
    assert(m.playAll&&m.watching);
@@ -34,11 +36,12 @@ function suite(){
      if(m.index!==j){rolled=true;break}
      passed||=m.passed;
      let [a,b]=heroes;
+     if(a.pose==='V')assert.equal(a.victory,r.id,'Theatre must play the requested win');
      didDamage||=b.hp<(r.botHp||100);
      pose=a.pose||a.reaction||pose
     }
     assert(rolled);
-    let ok=r.group!=='Reactions'?passed:pose===({fall:'F',victory:'V'})[r.id]||pose===r.id;
+    let ok=r.group!=='Reactions'?passed:pose===(r.id.startsWith('victory')?'V':r.id==='fall'?'F':r.id);
     if(!ok||r.events.some(e=>e[1].length===1)&&r.id!=='cast-hit'&&!didDamage)problems.push([i,r.id,hz,half,passed,pose,didDamage]);
     else passes++
    }

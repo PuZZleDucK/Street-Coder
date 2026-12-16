@@ -32,7 +32,9 @@ function labMeter(f,left){
 }
 function labTop(){
  const m=moveLab,r=m.row,watch=m.watching,accent=color[selected];
- rect(0,0,W,262,grad(0,0,0,262,'#0a0725','#0b082acc','#09072000'));
+ // Leave the winning silhouette clear, including hands raised above the head.
+ const celebrating=endTimer&&r.victory,shade=celebrating?166:262;
+ rect(0,0,W,shade,grad(0,0,0,shade,'#0a0725','#0b082acc','#09072000'));
  rect(0,0,W,65,ink);
  bars(180,6,380,51,accent+'42');
  txt(m.backLabel,23,33,24,snow,'left',171);
@@ -61,6 +63,7 @@ function labTop(){
  labMeter(heroes[0],true);labMeter(heroes[1],false);
  if(superCut>0)superBanner(640,143,1.13);
  else txt(r.name.toUpperCase(),640,144,42,gold,'center',581,8);
+ if(celebrating)return;
  txt(r.hint,640,194,26,snow,'center',1192,7);
  let feed=m.focus();
  let ok=m.passed,sign=feed.endsWith('NOW!'),input=r.input;

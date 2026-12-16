@@ -4,7 +4,7 @@ function loadReels(meta){
  reels[meta.id]={meta,pages:null}
 }
 // Decode before the first exposure, not on its 16 ms presentation deadline.
-// Retain the most recent pair only: four 4096 x 4096 RGBA pages can cost 256 MiB.
+// A single 4096 x 4096 RGBA page can cost 64 MiB. Keep a pair only for fights.
 let stamp=0;
 async function prepareAtlas(img){
  try{
@@ -22,18 +22,29 @@ async function prepareAtlas(img){
  }catch(e){/* The ordinary HTML image is usable even when bitmap creation isn't. */}
  img.decoded=true
 }
-function warm(index){
+function warm(index,keep=2){
  let id=ids[index],r=reels[id];if(!r)return;
- r.used=++stamp;if(r.pages)return;
- let active=Object.values(reels).filter(x=>x.pages).sort((a,b)=>a.used-b.used);
- if(active.length>=2){
-  let old=active[0];for(let img of old.pages){img.discarded=true;img.pixels?.close();img.pixels=null}
+ r.used=++stamp;
+ if(r.pages&&keep===2)return;
+ // VS can preload a pair before leaving a lesson. Use the caller's
+ // requested working set, never the outgoing screen's mode.
+ let active=Object.values(reels).filter(x=>x!==r&&x.pages).sort((a,b)=>a.used-b.used);
+ while(active.length>=keep){
+  let old=active.shift();for(let img of old.pages){img.discarded=true;img.pixels?.close();img.pixels=null}
   old.pages=null
  }
- r.pages=r.meta.pages.map(p=>queuePage(id,p))
+ if(!r.pages)r.pages=r.meta.pages.map(p=>queuePage(id,p))
 }
-function queuePage(id,p){
- let img=load(id+'/motion/'+p.file+'?v='+p.pageRev);prepareAtlas(img);return img
+function queuePage(id,p,attempt=0){
+ let img=load(id+'/motion/'+p.file+'?v='+p.pageRev);
+ prepareAtlas(img).then(()=>{
+  if(img.discarded||!missingPage(img)||mode!=='showcase'||attempt>=2)return;
+  setTimeout(()=>{
+   const list=reels[id].pages,slot=list?.indexOf(img);
+   if(slot>=0&&mode==='showcase')list[slot]=queuePage(id,p,attempt+1)
+  },500*(attempt+1))
+ });
+ return img
 }
 function missingPage(i){return i.complete&&!i.naturalWidth}
 function retryPages(){
@@ -72,13 +83,14 @@ function showClip(r,d,duration){
  let clip=motion.clips[r.key],loop=['walk','idle','cover'].includes(r.key);
  let t=(d%(duration+(loop?0:.44)))*clip.duration/duration;
  if(r.key==='walk'&&variant)t=clip.duration-Math.max(.000001,t);
- let high=['victory','hit','stand','cast-hit','air-hit','stagger','break','fall'].includes(r.key);
+ let high=victoryKeys.includes(r.key)||['hit','stand','cast-hit','air-hit','stagger','break','fall'].includes(r.key);
  let h=high?164:193;
  atlasDraw(expose(r.key,t),1136,456,h);return true
 }
 // Animation selection is separate from the simulation. Use only accepted full
 // clips; where not yet filmed, hold a registered approved join, not a fake tween.
 function nativePose(node,height=316){
+ if(motion?.frames[node])return atlasDraw(node,0,0,height,true);
  let m=joinMeta[node],im=poses[node];if(!ready(im))return [0,0];
  let [x,y]=m.sourceRoot,s=height*m.match/refHeight;
  c.save();c.scale(-s,s);c.drawImage(im,-x,-y);c.restore();return [(x-m.palm[0])*s,(m.palm[1]-y)*s]
@@ -95,7 +107,7 @@ function liveDraw(f){
  if(f.pose==='V'){
   let via=({C:'return',G:'uncover',A:'land',H:'stand'})[f.finishFrom],settle=via?.18:0;
   if(endTimer<settle)return atBeat(via,endTimer/settle,'N');
-  return atBeat('victory',clamp((endTimer-settle)/.62),endTimer<.17?'N':'V')
+  return atBeat(f.victory||'victory',clamp((endTimer-settle)/law.V),endTimer<.17?'N':'V')
  }
  if(f.pose==='F'&&endTimer<law.H.in)return atBeat(f.reaction||'hit',endTimer/law.H.in,'H');
  if(f.pose==='F')return atBeat('fall',clamp((endTimer-law.H.in)/law.F),endTimer<.35?'H':'F');

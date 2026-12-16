@@ -18,6 +18,8 @@ Open [localhost:8876](http://127.0.0.1:8876/). To play on your LAN, replace the 
 
 Press **M** or tap **Enable Sound** to hear the opening without skipping it. Enter, click or touch elsewhere to skip. Arrows and Enter or touch choose a fighter. Beat five opponents in first-to-two-round matches. Score extra points in the bug and server stages, in between matches. On a lost match, retry at the previous checkpoint. The high score is stored locally in that browser.
 
+Each fighter has three victory animations. When a round ends by knockout or timeout, the winner rolls one of the three with equal odds. A pose can repeat in the next round.
+
 * Arrows or WASD: move, jump, guard. Double tap left/right to dash. Time a fresh guard just before contact to send a packet back.
 * J: cast. K: language-specific skill. L: ultimate at MAX. Enter a higher move just after a release to cancel recovery into a chain. Watch the thin heat line under the meter; guard or reposition to cool down. Four repeated hits can trigger a short defensive firewall. Change range or timing if a rival reads your moves. Steer in the air to avoid a predicted landing.
 * Escape or P: pause / back. M: toggle audio. New games have an on-field coach. Nobody takes damage during the drills. Block the low signal, then clear one when the jump cue lights. Enter dismisses it after the round starts.
@@ -33,7 +35,8 @@ Click or tap the FPS readout next to the speaker to switch between live FPS and 
 Open **I / Move List** to jump to any command. In the list, use arrows and Enter, or tap a move. **V** switches between a demonstration and trying that same move. **Q / E** steps through moves, **R** restarts, **F** toggles normal and half speed, **P** pauses and Escape goes back. You can also tap the category strip or the controls around the arena.
 
 * **Lessons:** follow the live cue. Enter shows a demo if you’re stuck, or advances after success. Checks are saved locally for each fighter. The drills use real meter, heat, hit detection, links and defensive timing but never award campaign points.
-* **Move Theatre:** left/right changes the scene, up/down switches fighter, **C / Play All** runs through the selected fighter’s set instead of looping one scene. The final category demonstrates reactions including interruptions, guard breaks, firewall, KO and victory. These are watch-only; V returns to lessons. The original anchor map is still available to inspect individual transitions.
+* **Move Theatre:** left/right changes the scene, up/down switches fighter, **C / Play All** runs through the selected fighter’s set instead of looping one scene. The final category demonstrates reactions including interruptions, guard breaks, firewall, KO and victory. These are watch-only; V returns to lessons.
+* **Preview a win:** in Artwork, press **J** for Move Theatre, then **I** for Move List. Choose **Victory I**, **II** or **III** at the end of **Reactions** to replay that specific finish. In the anchor map, select **Win I**, **II** or **III** to see just the transition from neutral.
 
 ### How Ritchie's teleport works
 
@@ -46,9 +49,9 @@ The [animation guide](CHARACTER-ANIMATION-v2.md) explains the green-screen workf
 Optional checks use Node.js without any additional packages:
 
     node qa/rules.cjs
-    node qa/joins.cjs
+    node qa/joins.cjs --all-victories
     node qa/movelab/facing.cjs
-    node qa/movelab/cadence.cjs
+    node qa/movelab/cadence.cjs --all-victories
 
 GitHub Pages serves the root of the `gh-pages` branch. After committing changes on `main`, publish only the game with `git subtree push --prefix dist origin gh-pages`.
 

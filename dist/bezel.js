@@ -118,7 +118,7 @@ function artTrim(d,cy,h){
  c.restore();
  txt('ROUTE  '+String(route+1).padStart(2,'0')+' / '+routes.length,883,y-148*u,45*u,cyan,'center',638,4,'mono');
  txt(r.name.toUpperCase(),883,y-48*u,81*u,gold,'center',656,8);
- let pose={N:'Neutral',A:'Air',G:'Guard',C:'Cast',V:'Victory',H:'Hit',F:'Fallen'};
+ let pose={N:'Neutral',A:'Air',G:'Guard',C:'Cast',V:'Victory I',Y:'Victory II',Z:'Victory III',H:'Hit',F:'Fallen'};
  txt(pose[r.from]+' → '+pose[r.to],883,y+48*u,53*u,snow,'center',637,5);
  let status=hasTake(r.key)?'MOTION':motion?.clips[r.key]?'LOADING…':'ENDPOINTS';
  txt(Math.round(duration*1000)+' ms  •  '+status,883,y+139*u,42*u,cyan,'center',648,4,'mono');
