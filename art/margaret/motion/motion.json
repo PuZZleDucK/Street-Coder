@@ -34,7 +34,9 @@
     "ko": "fall",
     "stride": {
       "advance": 336.0
-    }
+    },
+    "victory2": "victory2",
+    "victory3": "victory3"
   },
   "frames": {
     "N": {
@@ -1593,6 +1595,267 @@
       "x": 2048,
       "y": 0,
       "page": 3
+    },
+    "Y": {
+      "palm": [
+        160.19,
+        157.82
+      ],
+      "x": 0,
+      "y": 0,
+      "page": 4
+    },
+    "Z": {
+      "palm": [
+        159.46,
+        181.28
+      ],
+      "x": 426,
+      "y": 0,
+      "page": 4
+    },
+    "victory2:0002": {
+      "palm": [
+        175.85,
+        239.09
+      ],
+      "x": 852,
+      "y": 0,
+      "page": 4
+    },
+    "victory2:0004": {
+      "palm": [
+        187.33,
+        243.01
+      ],
+      "x": 1278,
+      "y": 0,
+      "page": 4
+    },
+    "victory2:0006": {
+      "palm": [
+        188.52,
+        243.09
+      ],
+      "x": 1704,
+      "y": 0,
+      "page": 4
+    },
+    "victory2:0008": {
+      "palm": [
+        185.91,
+        232.37
+      ],
+      "x": 2130,
+      "y": 0,
+      "page": 4
+    },
+    "victory2:0010": {
+      "palm": [
+        181.31,
+        210.69
+      ],
+      "x": 0,
+      "y": 525,
+      "page": 4
+    },
+    "victory2:0012": {
+      "palm": [
+        174.14,
+        187.29
+      ],
+      "x": 426,
+      "y": 525,
+      "page": 4
+    },
+    "victory2:0014": {
+      "palm": [
+        158.84,
+        169.17
+      ],
+      "x": 852,
+      "y": 525,
+      "page": 4
+    },
+    "victory2:0016": {
+      "palm": [
+        145.58,
+        161.84
+      ],
+      "x": 1278,
+      "y": 525,
+      "page": 4
+    },
+    "victory2:0018": {
+      "palm": [
+        152.4,
+        155.94
+      ],
+      "x": 1704,
+      "y": 525,
+      "page": 4
+    },
+    "victory2:0020": {
+      "palm": [
+        155.04,
+        154.41
+      ],
+      "x": 2130,
+      "y": 525,
+      "page": 4
+    },
+    "victory2:0023": {
+      "palm": [
+        156.48,
+        155.27
+      ],
+      "x": 0,
+      "y": 1050,
+      "page": 4
+    },
+    "victory2:0026": {
+      "palm": [
+        158.13,
+        156.13
+      ],
+      "x": 426,
+      "y": 1050,
+      "page": 4
+    },
+    "victory2:0028": {
+      "palm": [
+        157.98,
+        156.98
+      ],
+      "x": 852,
+      "y": 1050,
+      "page": 4
+    },
+    "victory2:0032": {
+      "palm": [
+        158.62,
+        157.84
+      ],
+      "x": 1278,
+      "y": 1050,
+      "page": 4
+    },
+    "victory3:0002": {
+      "palm": [
+        128.04,
+        211.13
+      ],
+      "x": 1704,
+      "y": 1050,
+      "page": 4
+    },
+    "victory3:0004": {
+      "palm": [
+        122.93,
+        189.12
+      ],
+      "x": 2130,
+      "y": 1050,
+      "page": 4
+    },
+    "victory3:0006": {
+      "palm": [
+        141.01,
+        177.33
+      ],
+      "x": 0,
+      "y": 1575,
+      "page": 4
+    },
+    "victory3:0008": {
+      "palm": [
+        154.36,
+        176.94
+      ],
+      "x": 426,
+      "y": 1575,
+      "page": 4
+    },
+    "victory3:0010": {
+      "palm": [
+        158.29,
+        182.43
+      ],
+      "x": 852,
+      "y": 1575,
+      "page": 4
+    },
+    "victory3:0012": {
+      "palm": [
+        158.68,
+        182.82
+      ],
+      "x": 1278,
+      "y": 1575,
+      "page": 4
+    },
+    "victory3:0014": {
+      "palm": [
+        158.68,
+        181.64
+      ],
+      "x": 1704,
+      "y": 1575,
+      "page": 4
+    },
+    "victory3:0016": {
+      "palm": [
+        158.67,
+        180.85
+      ],
+      "x": 2130,
+      "y": 1575,
+      "page": 4
+    },
+    "victory3:0018": {
+      "palm": [
+        158.67,
+        180.85
+      ],
+      "x": 0,
+      "y": 2100,
+      "page": 4
+    },
+    "victory3:0020": {
+      "palm": [
+        158.67,
+        180.85
+      ],
+      "x": 426,
+      "y": 2100,
+      "page": 4
+    },
+    "victory3:0023": {
+      "palm": [
+        158.67,
+        180.84
+      ],
+      "x": 852,
+      "y": 2100,
+      "page": 4
+    },
+    "victory3:0027": {
+      "palm": [
+        158.66,
+        181.84
+      ],
+      "x": 1278,
+      "y": 2100,
+      "page": 4
+    },
+    "victory3:0031": {
+      "palm": [
+        159.45,
+        181.84
+      ],
+      "x": 1704,
+      "y": 2100,
+      "page": 4
     }
   },
   "clips": {
@@ -2449,6 +2712,96 @@
         0.05,
         0.15
       ]
+    },
+    "victory2": {
+      "from": "N",
+      "to": "Y",
+      "duration": 0.62,
+      "role": "victory2",
+      "air": false,
+      "loop": false,
+      "trim": false,
+      "camera": "864x1152:wins",
+      "frames": [
+        "N",
+        "victory2:0002",
+        "victory2:0004",
+        "victory2:0006",
+        "victory2:0008",
+        "victory2:0010",
+        "victory2:0012",
+        "victory2:0014",
+        "victory2:0016",
+        "victory2:0018",
+        "victory2:0020",
+        "victory2:0023",
+        "victory2:0026",
+        "victory2:0028",
+        "victory2:0032",
+        "Y"
+      ],
+      "times": [
+        0.03875,
+        0.03875,
+        0.03875,
+        0.03875,
+        0.03875,
+        0.03875,
+        0.03875,
+        0.03875,
+        0.03875,
+        0.03875,
+        0.03875,
+        0.03875,
+        0.03875,
+        0.03875,
+        0.03875,
+        0.03875
+      ]
+    },
+    "victory3": {
+      "from": "N",
+      "to": "Z",
+      "duration": 0.62,
+      "role": "victory3",
+      "air": false,
+      "loop": false,
+      "trim": false,
+      "camera": "864x1152:wins",
+      "frames": [
+        "N",
+        "victory3:0002",
+        "victory3:0004",
+        "victory3:0006",
+        "victory3:0008",
+        "victory3:0010",
+        "victory3:0012",
+        "victory3:0014",
+        "victory3:0016",
+        "victory3:0018",
+        "victory3:0020",
+        "victory3:0023",
+        "victory3:0027",
+        "victory3:0031",
+        "Z"
+      ],
+      "times": [
+        0.04133333,
+        0.04133333,
+        0.04133333,
+        0.04133333,
+        0.04133333,
+        0.04133333,
+        0.04133333,
+        0.04133333,
+        0.04133333,
+        0.04133333,
+        0.04133333,
+        0.04133333,
+        0.04133333,
+        0.04133333,
+        0.04133333
+      ]
     }
   },
   "walkSpeed": {
@@ -2471,6 +2824,10 @@
     {
       "file": "page-3.png",
       "pageRev": "84c078b84b71f09b"
+    },
+    {
+      "file": "victories.webp",
+      "pageRev": "b744299511d42169"
     }
   ],
   "groundLine": 476,
@@ -2775,6 +3132,32 @@
           "scale": 0.999947,
           "matches": 26,
           "inliers": 25
+        }
+      ],
+      "victory2": [
+        {
+          "scale": 1.027004,
+          "matches": 35,
+          "inliers": 17,
+          "registrationRatio": 0.980147
+        },
+        {
+          "scale": 1.000893,
+          "matches": 65,
+          "inliers": 58
+        }
+      ],
+      "victory3": [
+        {
+          "scale": 1.001835,
+          "matches": 45,
+          "inliers": 36,
+          "registrationRatio": 0.980147
+        },
+        {
+          "scale": 1.001429,
+          "matches": 60,
+          "inliers": 53
         }
       ]
     },
@@ -3643,6 +4026,151 @@
         "uniformScale": 0.999947,
         "groundShift": 0,
         "despill": true
+      },
+      "Y": {
+        "uniformScale": 1,
+        "groundShift": 1,
+        "despill": true
+      },
+      "Z": {
+        "uniformScale": 1,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory2:0002": {
+        "uniformScale": 1.027004,
+        "groundShift": 7,
+        "despill": true
+      },
+      "victory2:0004": {
+        "uniformScale": 1.024995,
+        "groundShift": 5,
+        "despill": true
+      },
+      "victory2:0006": {
+        "uniformScale": 1.022987,
+        "groundShift": 5,
+        "despill": true
+      },
+      "victory2:0008": {
+        "uniformScale": 1.020978,
+        "groundShift": 4,
+        "despill": true
+      },
+      "victory2:0010": {
+        "uniformScale": 1.01897,
+        "groundShift": 2,
+        "despill": true
+      },
+      "victory2:0012": {
+        "uniformScale": 1.016961,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory2:0014": {
+        "uniformScale": 1.014953,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory2:0016": {
+        "uniformScale": 1.012944,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory2:0018": {
+        "uniformScale": 1.010936,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory2:0020": {
+        "uniformScale": 1.008927,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory2:0023": {
+        "uniformScale": 1.006919,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory2:0026": {
+        "uniformScale": 1.00491,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory2:0028": {
+        "uniformScale": 1.002902,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory2:0032": {
+        "uniformScale": 1.000893,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory3:0002": {
+        "uniformScale": 1.001835,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory3:0004": {
+        "uniformScale": 1.001801,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory3:0006": {
+        "uniformScale": 1.001767,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory3:0008": {
+        "uniformScale": 1.001734,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory3:0010": {
+        "uniformScale": 1.0017,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory3:0012": {
+        "uniformScale": 1.001666,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory3:0014": {
+        "uniformScale": 1.001632,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory3:0016": {
+        "uniformScale": 1.001598,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory3:0018": {
+        "uniformScale": 1.001564,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory3:0020": {
+        "uniformScale": 1.00153,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory3:0023": {
+        "uniformScale": 1.001497,
+        "groundShift": 0,
+        "despill": true
+      },
+      "victory3:0027": {
+        "uniformScale": 1.001463,
+        "groundShift": 1,
+        "despill": true
+      },
+      "victory3:0031": {
+        "uniformScale": 1.001429,
+        "groundShift": 1,
+        "despill": true
       }
     },
     "reviewScale": [],
@@ -3763,6 +4291,14 @@
     "fall": {
       "contact": "fall:0008",
       "floorTick": 20
+    },
+    "victory2": {
+      "trimFirst": false,
+      "trimLast": false
+    },
+    "victory3": {
+      "trimFirst": false,
+      "trimLast": false
     }
   },
   "preview": false

@@ -80,7 +80,10 @@ function moveBook(i,watch){
   add('break','Guard break','↓','A heavy breaker defeats an early guard. Only a perfect guard sends it back.',{incoming:'break',events:[[.46,'down',1.4]],span:3.2});
   add('stagger','Stagger & firewall','×4','Rapid hits extend recoil. Four hits raise a brief shield against ordinary shots.',{incoming:'burst',span:4});
   add('fall','Knockout','K.O.','At zero health the last hit sends the fighter down for the count.',{incoming:'mid',hp:1});
-  add('victory','Victory','J','Land the finishing cast and watch the winning pose.',{events:[[.42,'j']],botHp:1})
+  for(const key of victoryOptions(i)){
+   const name=['Victory I','Victory II','Victory III'][victoryKeys.indexOf(key)];
+   add(key,name,'J','The finishing cast wins the round. In a fight, the winning pose is random.',{events:[[.42,'j']],botHp:1,victory:key})
+  }
  }
  return list
 }

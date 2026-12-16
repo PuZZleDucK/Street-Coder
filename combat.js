@@ -13,6 +13,11 @@ const law={
  C:{quick:[.11,.26],special:[.21,.42],super:[.32,.62],chain:.32},H:{in:.07,out:.17},F:.65,V:.62
 };
 const roles=['quick','special','super'];
+const victoryKeys=['victory','victory2','victory3'];
+function victoryOptions(i){
+ const clips=typeof reels!=='undefined'&&reels[ids[i]]?.meta.clips;
+ return victoryKeys.filter((key,n)=>!n||clips?.[key])
+}
 const superBeat=.48;
 const pad=n=>String(Math.floor(n)).padStart(6,'0');
 let coached=false,runChain=0,matchChain=0,checkpoint=0;
@@ -432,6 +437,11 @@ function fightStep(dt){
    f.flash=f.dash=0;f.finishFrom=f.stun?'H':f.act?'C':f.z?'A':f.guard?'G':'N';
    f.act=null;f.guard=false;f.stun=0;f.pose=f.p===Number(!win)?'V':'F';f.walk=false;
    if(f.dummy){if(f.pose==='F')f.floorAt=.56;continue}
+   // Both KO and timeout resolve here, once per round. Theatre pins a take.
+   if(f.pose==='V'&&!f.victory){
+    const options=victoryOptions(f.i);
+    f.victory=options[Math.floor(Math.random()*options.length)]
+   }
    if(f.pose==='F'&&typeof reels!=='undefined'){
     let contact=reels[ids[f.i]]?.meta.clips.fall?.contactTime;
     if(contact)f.floorAt=law.H.in+contact

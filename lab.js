@@ -15,7 +15,7 @@ const moveLab=(()=>{
  }
  function load(i,watch,id){
   selected=(i+6)%6;enemy=selected;
-  warm(selected);music.scene('fight',selected);
+  warm(selected,1);music.scene('fight',selected);
   try{done=new Set(JSON.parse(localStorage.getItem(saveKey())||'[]'))}catch{done=new Set()}
   lab.done=done;
   lab.watching=watch;
@@ -44,6 +44,7 @@ const moveLab=(()=>{
   const [a,b]=heroes,r=lab.row;
   a.x=640-r.gap/2;b.x=640+r.gap/2;
   a.hp=a.bar=r.hp||100;a.meter=r.meter??100;
+  a.victory=r.victory;
   b.i=2;b.dummy=true;b.packet=r.incoming;
   b.hp=b.bar=r.botHp||100;
   ai.drill=r.guard?1:0;

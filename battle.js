@@ -33,6 +33,16 @@ function notices(){
   c.restore();shown.add(f.word)
  }
 }
+// One foot steps in to meet the planted shoe. Move only the contact
+// shadow, following the measured footprints of the actual victory cels.
+function victoryShadow(i,key,t){
+ const id=ids[i],clip=reels[id]?.meta.clips[key];
+ const samples=clip&&joinBooks[id]?.poses[clip.to]?.support;
+ if(!samples||t<=0)return 0;
+ const u=clamp(t/clip.duration*samples.length-.5,0,samples.length-1);
+ const j=Math.floor(u);
+ return lerp(samples[j],samples[j+1]??samples[j],u-j)
+}
 function dancer(f){
  let {x,z,i,dir}=f,k=endTimer?clamp(endTimer/(f.floorAt||.62)):0,fall=f.pose==='F';
  // Airborne KOs accelerate into the same ground contact as the drawing.
@@ -40,7 +50,8 @@ function dancer(f){
  let y=599-z*(f.floorAt?1:1-k);
  if(fall)x=lerp(x,clamp(x,238,1042),k*(2-k));
  c.save();c.translate(x,599);c.scale(dir,1);
- c.save();c.scale(1,.16);circle(0,0,122-z*.14,'#07051492');c.restore();
+ let foot=f.pose==='V'&&!f.dummy?victoryShadow(i,f.victory,endTimer-(f.finishFrom==='N'?0:.18)):0;
+ c.save();c.scale(1,.16);circle(foot,0,122-z*.14-Math.abs(foot)*.5,'#07051492');c.restore();
  if(f.floorAt&&endTimer>=f.floorAt&&endTimer<f.floorAt+.21){
   let t=(endTimer-f.floorAt)/.21;
   c.save();c.globalAlpha=(1-t)**2;
@@ -159,5 +170,9 @@ function battlefield(){
   target(390,620,500,75,()=>fightPress('go'))
  }
  if(bell>0){let prompt=bell>.78?'ROUND '+round:'FIGHT!';txt(prompt,640,336,bell>.78?95:143,gold,'center',790,19)}
- if(endTimer>.74){txt(timer?'K.O.':'TIME!',(win?a:b).x>640?343:937,297,145,gold,'center',535,18)}
+ if(endTimer>.74){
+  // Leave the winner space to spread both arms, even on a mid-stage timeout.
+  const x=(win?a:b).x,room=Math.min(686,Math.max(x,W-x)-190);
+  txt(timer?'K.O.':'TIME!',x>W/2?room/2:W-room/2,297,145,gold,'center',Math.min(535,room-60),18)
+ }
 }
