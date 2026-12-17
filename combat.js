@@ -56,8 +56,12 @@ function startRun(){
  enemy=tour[0];change('versus');sfx('select')
 }
 function resetKeys(){keys.clear();buffer=[];lastMove=['',-1];held.clear()}
+// Follow either red life bar, including recovery from Debug or Free Spar.
+const lowHealth=hp=>hp<26;
+let roundLow=false;
+function fightMusic(){window.music?.scene('fight',enemy,round,roundLow)}
 function startFight(){
- change('fight');window.music.scene('fight',enemy);
+ roundLow=false;change('fight');
  setupBout();sfx(practice?'go':'round')
 }
 function setupBout(){
@@ -459,6 +463,11 @@ function fightStep(dt){
  });
  shots.unshift(...keep);
  for(let f of flashes)f.t+=dt;flashes=flashes.filter(f=>f.t<f.dur);
+ // Resolve all hits first. Don't start a new variation on the knockout itself.
+ if(!b.dummy&&a.hp&&b.hp&&timer){
+  const low=lowHealth(a.hp)||lowHealth(b.hp);
+  if(low!==roundLow){roundLow=low;fightMusic()}
+ }
  if((!a.hp||!b.hp||timer===0)&&(!practice||b.dummy)){
   win=a.hp>b.hp;rounds[win?0:1]++;endTimer=.001;shots=[];flashes=[];sfx(timer?'ko':'timeout');shock=freeze=0;
   for(let f of heroes){

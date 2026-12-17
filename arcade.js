@@ -136,7 +136,7 @@ function intro(){
  else{let p=t-5.74;burst(640,340,440*p,'#ff17714d');logo(640,330,.15+1.37*(1-(1-clamp(p*3))**4));if(p<.25){c.globalAlpha=1-4*p;rect(0,0,W,H,snow);c.globalAlpha=1}}
  if(!touch)txt('SPACE  /  SKIP',1235,677,22,snow,'right',235,5,'mono');
 }
-const menuOpts=['NEW GAME','PRACTICE','ARTWORK','SETTINGS'];
+const menuOpts=['NEW GAME','PRACTICE','ARTWORK','SOUNDTRACK','SETTINGS'];
 function menuPoster(side){
  // Left steps at 10, 30, 50… seconds; right steps at 20, 40, 60…
  let t=age+(side?0:10),turn=Math.floor(t/20);
@@ -172,9 +172,9 @@ function menu(){
  rush(640,270,.6);
  menuPoster(0);menuPoster(1);
  rect(0,460,W,260,grad(0,460,0,720,'#10062100','#080323c0',ink));
- logo(639,194+5*sin(time*2.2),1.05);
+ logo(639,178+5*sin(time*2.2),.98);
  for(let i=0;i<menuOpts.length;i++){
- let y=410+i*64,active=menuPos===i;
+ let y=375+i*61,active=menuPos===i;
  if(active){
   let dx=sin(time*7)*5;
   poly([433,y-18,861,y-35,810,y-21,867,y+18,410,y+29,460,y+8],hot);
@@ -182,7 +182,7 @@ function menu(){
   poly([365+dx,y-18,397+dx,y,358+dx,y+20],gold)
  }
  txt(menuOpts[i],640,y,active?48:38,active?ink:snow,'center',420,active?0:7);
- target(350,y-32,533,64,()=>{menuPos=i;onKey('go')},()=>{if(menuPos!==i){menuPos=i;sfx('cursor')}})
+ target(350,y-30,533,61,()=>{menuPos=i;onKey('go')},()=>{if(menuPos!==i){menuPos=i;sfx('cursor')}})
  }
  txt(touch?'TAP TO CHOOSE':'↑ ↓  CHOOSE     ENTER  START',640,675,20,'#e3d9ff','center',620,3,'mono');
  if(typeof menuTopOnTrim==='undefined'||!menuTopOnTrim())menuTopThree(34,534);

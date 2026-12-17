@@ -6,7 +6,7 @@ const hints=['The engine weaves patterns.','Trust me. I know where that points.'
 const jokes=['UNDEFINED BEHAVIOR','SEGMENTATION FAULT','OUT OF MEMORY','MAX RECURSION DEPTH','MERGE CONFLICT','PRIORITY OVERFLOW'];
 function pick(n){selected=n;sfx('cursor');switchTime=time}
 function togglePause(){
- if(paused){mode=paused;paused='';age=pauseAge;window.music.scene(mode,mode==='fight'?enemy:selected)}
+ if(paused){mode=paused;paused='';age=pauseAge;syncMusic()}
  else if(mode==='fight'||mode==='bonus'){paused=mode;pauseAge=age;change('pause');pausePos=0}
  resetKeys()
 }
@@ -18,6 +18,7 @@ function onKey(k){
  if(k==='mute'){muted=!muted;music.mute(muted);return}
  if(mode==='intro')return;
  if(mode==='settings')return settingsKey(k);
+ if(mode==='soundtrack')return jukebox.key(k);
  if(mode==='initials')return;
  if(mode==='lab')return moveLab.key(k);
  if(mode==='showcase')return galleryKey(k);
@@ -26,7 +27,8 @@ function onKey(k){
  if(seq==='uuddlrlrba'){secret=!secret;trailMode=secret;duckMode=secret;sfx('secret');menuPos=0;return}
  if(k==='up'||k==='down'){menuPos=(menuPos+(k==='up'?menuOpts.length-1:1))%menuOpts.length;sfx('cursor')}
  if(k==='go'||k==='j'){
- if(menuPos===3){openSettings();return}
+ if(menuOpts[menuPos]==='SETTINGS'){openSettings();return}
+ if(menuOpts[menuPos]==='SOUNDTRACK'){jukebox.open();return}
  if(menuPos===2){openArt();return}
  practice=menuPos===1;change('select');pick(0);sfx('start')
  }
@@ -101,7 +103,7 @@ function utility(d,rail){
    scale=Math.min(limit,W/innerWidth);
    x=W-27*scale;y=mode==='fight'?137:Math.max(32,25*scale)
   }
-  if(mode==='initials'||mode==='settings')y-=d
+  if(mode==='initials'||mode==='settings'||mode==='soundtrack')y-=d
  }
  if(inPlay){
  let xx=mode==='bonus'?rail?1147:x-63*scale-31:1239,yy=mode==='bonus'?rail?35:y:193;
@@ -248,13 +250,14 @@ function frame(now){
  // Scale in CSS pixels, not backing pixels. Leave room above even the lesson list.
  let d=oy/sy,rail=mode!=='intro'&&d>=400?clamp(W/innerWidth,1,Math.min(3.8,(d-290)/62)):0;
  let tallPick=mode==='select'&&d-rail*62>=328;
- let operator=tallPick||mode==='settings'||mode==='initials',extra=operator?d:0;
+ let operator=tallPick||mode==='settings'||mode==='initials'||mode==='soundtrack',extra=operator?d:0;
  if(!operator||ox)cabinetTrim(sx,sy,ox,oy,rail*62);
  c.save();region(0,-extra,W,H+2*extra);
  switch(mode){
  case 'intro':intro();break;
  case 'menu':menu();break;
  case 'settings':settingsScreen(extra);break;
+ case 'soundtrack':jukebox.draw(extra,rail);break;
  case 'initials':initialsScreen(extra);break;
  case 'select':if(tallPick)tallSelect(d,rail*62);else selectScreen();break;
  case 'versus':versus();break;
