@@ -14,13 +14,16 @@ function onKey(k){
  if(mode==='intro'&&k==='mute'&&!introSound){introSound=true;music.unlock();sfx('cursor');return}
  if(k==='mute'){muted=!muted;music.mute(muted);return}
  if(mode==='intro'){change('menu');return}
+ if(mode==='settings')return settingsKey(k);
+ if(mode==='initials')return;
  if(mode==='lab')return moveLab.key(k);
  if(mode==='showcase')return galleryKey(k);
  if(mode==='menu'){
  if(time-seqTime>2)seq='';seqTime=time;seq=(seq+({up:'u',down:'d',left:'l',right:'r',b:'b',a:'a'})[k]).slice(-10);
  if(seq==='uuddlrlrba'){secret=!secret;trailMode=secret;duckMode=secret;sfx('secret');menuPos=0;return}
- if(k==='up'||k==='down'){menuPos=(menuPos+(k==='up'?2:1))%3;sfx('cursor')}
+ if(k==='up'||k==='down'){menuPos=(menuPos+(k==='up'?menuOpts.length-1:1))%menuOpts.length;sfx('cursor')}
  if(k==='go'||k==='j'){
+ if(menuPos===3){openSettings();return}
  if(menuPos===2){openArt();return}
  practice=menuPos===1;change('select');pick(0);sfx('start')
  }
@@ -30,7 +33,7 @@ function onKey(k){
  else if(practice&&k==='k')startRun();
  else if(k==='go'||k==='j')startRun();
  else if(['left','right','up','down'].includes(k))pick((selected+(k==='left'?5:k==='right'?1:3))%6)
- }else if(mode==='versus'){if(k==='back')leave();else if(k==='go'||k==='j'){if(loadedPair())startFight();else {retryPages();age=2.24}}}
+ }else if(mode==='versus'){if(k==='back')leave();else if(k==='go'||k==='j'){if(loadedPair())startFight();else {retryPages();age=practice?2.24:circuit.travelTime+1.59}}}
  else if(mode==='fight'||mode==='bonus'){
  if(k==='back'||k==='pause'){togglePause();return}
  if(mode==='fight'){
@@ -41,12 +44,12 @@ function onKey(k){
  if(k==='pause'||k==='back')togglePause();
  if(k==='down'||k==='up'){pausePos=1-pausePos;sfx('cursor')}
  if(k==='go'||k==='j'){if(pausePos)leave();else togglePause()}
- }else if(k==='back')leave();
+ }else if(k==='back')finishRun();
  else if(age>.25&&(k==='go'||k==='j')){
  sfx('select');
  if(mode==='win')levelUp();
  else if(mode==='bonusEnd')change('versus');
- else if(mode==='ending')leave();
+ else if(mode==='ending')finishRun();
  else if(mode==='lose'){score=checkpoint;matchChain=0;round=1;rounds=[0,0];startFight()}
  }
 }
@@ -60,15 +63,16 @@ function result(){
  txt(title,842,183,102,gold,'center',756,13);
  txt(bonusStage?'BONUS  +'+doneBonus.points:lost?jokes[selected]:hints[selected],858,283,28,snow,'center',713,6,'mono');
  txt('SCORE   '+pad(score),848,392,43,cyan,'center',538,8,'mono');
+ let ranked=scoreRank();
+ if(lost&&ranked)txt('NEW HIGH SCORE   #'+ranked,848,450,30,gold,'center',520,6);
  if(!bonusStage&&!lost)txt('BEST CHAIN    × '+matchChain,848,446,24,snow,'center',470,4,'mono');
- poly([603,523,1124,523,1081,591,567,591],gold);
- txt(lost?'RETRY   ›':!bonusStage&&[0,2].includes(level)?'BONUS STAGE   ›':'NEXT   ›',845,560,38,ink,'center',463);
- target(559,502,570,118,()=>onKey('go'));
- for(let n=0;n<2;n++){
-  let x=n?974:714;
-  poly([x-108,634,x+120,634,x+100,692,x-128,692],n?'#452044':'#1a2350');
-  txt(n?'ESC  EXIT':'ENTER  OK',x,663,23,n?snow:cyan,'center',187,0,'mono');
-  target(x-123,630,244,70,()=>onKey(n?'back':'go'))
+ let next=lost?'RETRY':!bonusStage&&[0,2].includes(level)?'BONUS STAGE':'NEXT';
+ for(let i=0;i<2;i++){
+  let y=547+99*i,label=i?(lost&&ranked?'ENTER INITIALS':ranked?'END RUN':'EXIT'):next;
+  poly([598,y-36,1130,y-36,1092,y+36,560,y+36],i?lost&&ranked?hot:'#452044':gold);
+  if(!touch)keyCap(i?'ESC':'ENTER',664,y,snow);
+  txt(label+'  ›',touch?845:904,y,38,i?snow:ink,'center',touch?460:350);
+  target(559,y-45,570,90,()=>onKey(i?'back':'go'))
  }
 }
 function pauseScreen(){
@@ -80,19 +84,34 @@ function pauseScreen(){
  rows.forEach((r,j)=>txt(r,640,220+j*55,27,j===1?cyan:snow,'center',1086,3,'mono'));
  for(let i=0;i<2;i++){let y=522+i*66;txt(i?'EXIT TO MENU':'RESUME',640,y,42,i===pausePos?gold:snow);target(350,y-27,580,55,()=>{pausePos=i;onKey('go')},()=>pausePos=i)}
 }
-function utility(){
+function utility(d,rail){
  if(mode==='intro')return;
  let inPlay=mode==='fight'||mode==='bonus',x=inPlay?1239:1237,y=inPlay?139:35;
  if(mode==='bonus')y=35;
+ // In landscape use the spare corner, with tighter limits beside the CPU
+ // meter, lesson tabs and bonus timer. Reserve separate space for Pause.
+ let scale=rail||1;
+ if(rail){x=W-33*scale;y=32*scale-d}
+ else{
+  if(touch&&innerWidth<1024){
+   let limit=mode==='fight'||mode==='lab'?1.14:mode==='bonus'||mode==='menu'?1.4:1.58;
+   scale=Math.min(limit,W/innerWidth);
+   x=W-27*scale;y=mode==='fight'?137:Math.max(32,25*scale)
+  }
+  if(mode==='initials'||mode==='settings')y-=d
+ }
  if(inPlay){
- let xx=mode==='bonus'?1147:x,yy=mode==='bonus'?y:193;
+ let xx=mode==='bonus'?rail?1147:x-63*scale-31:1239,yy=mode==='bonus'?rail?35:y:193;
  circle(xx,yy,22,ink);rect(xx-8,yy-9,5,18,snow);rect(xx+3,yy-9,5,18,snow);target(xx-25,yy-25,51,51,togglePause)
  }
- drawFps(x,y);
+ if(prefs.fps)target(x-63*scale,y-24*scale,39*scale,48*scale,()=>{fpsRange=!fpsRange});
+ target(x-24*scale,y-24*scale,48*scale,48*scale,()=>onKey('mute'));
+ c.save();c.translate(x,y);c.scale(scale,scale);x=y=0;
+ if(prefs.fps)drawFps(x,y);
  circle(x,y,22,ink);poly([x-12,y-4,x-7,y-4,x,y-11,x,y+11,x-7,y+4,x-12,y+4],snow);
  if(muted){line([x+4,y-5,x+13,y+5],hot,3);line([x+4,y+5,x+13,y-5],hot,3)}
  else for(let i=0;i<2;i++)line([x+4+i*4,y-5-i*4,x+6+i*5,y,x+4+i*4,y+5+i*4],gold,2);
- target(x-24,y-24,48,48,()=>onKey('mute'))
+ c.restore()
 }
 const binds={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Enter:'go',Space:'go',Escape:'back',KeyP:'pause',KeyM:'mute',KeyJ:'j',KeyK:'k',KeyL:'l',KeyB:'b'};
 // Demo directions belong to the playback clock, never to navigation keys.
@@ -139,17 +158,24 @@ canvas.onpointerdown=e=>{
  canvas.setPointerCapture(e.pointerId);let [x,y]=mapped(e),k=pointerKey(x,y);
  if(k){pointers.set(e.pointerId,k);press(k);return}
  let hit=hitAt(x,y);
- if(hit)hit.fun();else if(arrowClick(x,y))return;else if(['intro','versus'].includes(mode))onKey('go')
+ if(hit){
+  if(mode==='settings')hit.fun(x,y,e.pointerId);else hit.fun()
+ }else if(arrowClick(x,y))return;else if(['intro','versus'].includes(mode))onKey('go')
 };
 canvas.onpointermove=e=>{
  let [x,y]=mapped(e),t=hitAt(x,y);
+ if(volumeDrag?.id===e.pointerId){dragVolume(x);return}
  if(pointers.has(e.pointerId)){
  let old=pointers.get(e.pointerId),k=pointerKey(x,y);
  if(old!==k){releaseKey(old);pointers.set(e.pointerId,k);if(k)press(k)}
  }else if(e.pointerType!=='touch'){canvas.style.cursor=t?'pointer':'default';t?.over?.()}
 };
-canvas.onpointerup=canvas.onpointercancel=e=>{releaseKey(pointers.get(e.pointerId));pointers.delete(e.pointerId)};
+canvas.onpointerup=canvas.onpointercancel=e=>{
+ if(volumeDrag?.id===e.pointerId)volumeDrag=null;
+ releaseKey(pointers.get(e.pointerId));pointers.delete(e.pointerId)
+};
 addEventListener('keydown',e=>{
+ if(mode==='initials'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){initialsKey(e);return}
  if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&listen(e))return;
  let k=mode==='lab'?({KeyQ:'prev',KeyE:'next',KeyR:'retry',KeyV:'try',KeyF:'slow',KeyI:'list',KeyC:'cycle'}[e.code]||binds[e.code]):binds[e.code];
  if(!k||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -159,6 +185,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>releaseKey(binds[e.code]));
 addEventListener('blur',()=>{
+ volumeDrag=null;
  if(mode==='lab'){if(!moveLab.paused)moveLab.freezePlayback()}
  else if(['fight','bonus'].includes(mode))togglePause();
  else resetKeys()
@@ -196,8 +223,6 @@ function drawFps(x,y){
   txt(fps,x-42,y-6,22,snow,'center',36,0,'mono');
   txt('FPS',x-42,y+11,14,gold,'center',33,0,'mono')
  }
- // End exactly where the separate mute target starts.
- target(x-63,y-24,39,48,()=>{fpsRange=!fpsRange})
 }
 let before=0;
 function frame(now){
@@ -205,11 +230,18 @@ function frame(now){
  let dt=Math.min(.066,(now-before)/1000);before=now;time+=dt;age+=dt;targets=[];
  let [sx,sy,ox,oy]=layout();c.setTransform(sx,0,0,sy,ox,oy);
  if(ox||oy){bg('#191139');for(let i=-27;i<40;i++)line([-900,40*i,2200,40*i-440],'#372354',3)}
- cabinetTrim(sx,sy,ox,oy);c.save();region(0,0,W,H);
+ // Scale in CSS pixels, not backing pixels. Leave room above even the lesson list.
+ let d=oy/sy,rail=mode!=='intro'&&d>=400?clamp(W/innerWidth,1,Math.min(3.8,(d-290)/62)):0;
+ let tallPick=mode==='select'&&d-rail*62>=328;
+ let operator=tallPick||mode==='settings'||mode==='initials',extra=operator?d:0;
+ if(!operator||ox)cabinetTrim(sx,sy,ox,oy,rail*62);
+ c.save();region(0,-extra,W,H+2*extra);
  switch(mode){
  case 'intro':intro();break;
  case 'menu':menu();break;
- case 'select':selectScreen();break;
+ case 'settings':settingsScreen(extra);break;
+ case 'initials':initialsScreen(extra);break;
+ case 'select':if(tallPick)tallSelect(d,rail*62);else selectScreen();break;
  case 'versus':versus();break;
  case 'fight':
  for(let left=dt;left>0&&mode==='fight';left-=1/120)fightStep(Math.min(left,1/120));
@@ -221,7 +253,7 @@ function frame(now){
  case 'ending':coda();break;
  default:result()
  }
- treat();utility();c.restore();
+ treat();c.restore();utility(d,rail);
  requestAnimationFrame(frame)
 }
 change('intro');requestAnimationFrame(frame);

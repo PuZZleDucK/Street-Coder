@@ -139,6 +139,6 @@ function coda(){
  poly([752,612,1234,597,1195,678,713,694],hot);
  poly([744,604,1226,590,1187,670,705,686],gold);
  if(!touch)keyCap('ENTER',805,642,snow);
- txt('MAIN MENU   ›',touch?966:1028,639,42,ink,'center',touch?390:302);
+ txt(scoreRank()?'ENTER INITIALS  ›':'MAIN MENU   ›',touch?966:1028,639,42,ink,'center',touch?390:302);
  target(690,581,565,136,()=>onKey('go'))
 }

@@ -4,7 +4,8 @@
  */
 (() => {
   'use strict';
-  let ac, output, desk, duck, cabinet, chamber, echo, wind, waves, track;
+  let ac, output, scoreOut, effectsOut, scoreSpace, duck, cabinet, wind, waves, track;
+  let musicLevel = 1, effectsLevel = 1;
   let name = 'intro', index = 0, muted = false, paused = false;
   const speech = Object.create(null);
   const PI = Math.PI, TAU = PI * 2;
@@ -36,7 +37,27 @@
     return ac.createPeriodicWave(new Float32Array(1 + amplitudes.length),
       new Float32Array([0, ...amplitudes]));
   }
-  function buses(out) {
+  // Use the same impulse and delay settings on each channel, but keep their
+  // returns separate so turning down a fader also silences its existing tails.
+  function space(out, ir) {
+    const chamber = ac.createConvolver();
+    chamber.buffer = ir;
+    chamber.connect(out);
+    // Staggered stereo repeats; strip sub-bass and roll off highs on each pass.
+    const echo = filter('highpass', 295, .5);
+    const left = ac.createDelay(), right = ac.createDelay();
+    left.delayTime.value = .312;
+    right.delayTime.value = .217;
+    echo.connect(left);
+    left.connect(panTo(out, -.76));
+    left.connect(gain(right, .66));
+    right.connect(panTo(out, .76));
+    const dark = filter('lowpass', 3000, .53);
+    right.connect(dark);
+    dark.connect(gain(echo, .52));
+    return {chamber, echo};
+  }
+  function buses(out, {chamber, echo}) {
     const room = gain(out), dub = gain(room);
     const verbSend = gain(chamber, .23), echoSend = gain(echo, .31);
     room.connect(verbSend);
@@ -53,14 +74,14 @@
     limit.attack.value = .003;
     limit.release.value = .14;
     limit.connect(output);
-    desk = gain(limit, 1);
-    duck = gain(desk);
+    scoreOut = gain(limit, musicLevel);
+    effectsOut = gain(limit, effectsLevel);
+    duck = gain(scoreOut);
     const rate = ac.sampleRate;
     wind = ac.createBuffer(1, 2 * rate, rate);
     const hiss = wind.getChannelData(0);
     for (let i = 0; i < hiss.length; i++) hiss[i] = 2 * rand() - 1;
     // A short stereo diffusion tail. Early reflections precede the diffuse field.
-    chamber = ac.createConvolver();
     const ir = ac.createBuffer(2, Math.ceil(rate * 1.55), rate);
     for (let channel = 0; channel < 2; channel++) {
       const data = ir.getChannelData(channel);
@@ -71,21 +92,8 @@
       }
       for (const d of [.024, .039, .064, .087]) data[Math.floor(rate * (d + rand() * .01))] = .6;
     }
-    chamber.buffer = ir;
-    chamber.connect(desk);
-    // Staggered stereo repeats; strip sub-bass and roll off highs on each pass.
-    echo = filter('highpass', 295, .5);
-    const left = ac.createDelay(), right = ac.createDelay();
-    left.delayTime.value = .312;
-    right.delayTime.value = .217;
-    echo.connect(left);
-    left.connect(panTo(desk, -.76));
-    left.connect(gain(right, .66));
-    right.connect(panTo(desk, .76));
-    const dark = filter('lowpass', 3000, .53);
-    right.connect(dark);
-    dark.connect(gain(echo, .52));
-    cabinet = buses(gain(desk, 1));
+    scoreSpace = space(scoreOut, ir);
+    cabinet = buses(effectsOut, space(effectsOut, ir));
     waves = {
       round: waveform([1, .23, .05, .02]),
       sub: waveform([1, .51, .32, .22, .08, .03, 0, .04]),
@@ -324,7 +332,7 @@
     const s = name === 'fight' || name === 'versus' ? bouts[index] : name === 'bonus' ? bonus :
       name === 'select' ? pick : name === 'ending' || name === 'win' ? ending : home;
     const main = gain(duck, 0);
-    track = {main, b: buses(main), s, scene: name, stage: index, dt: 15 / s.bpm, next: t + .026, step: 0};
+    track = {main, b: buses(main, scoreSpace), s, scene: name, stage: index, dt: 15 / s.bpm, next: t + .026, step: 0};
     fade(paused ? .23 : 1, t, .036);
     schedule();
   }
@@ -431,7 +439,7 @@
   function dip(t, d, to = .55) {
     const level = duck.gain;
     level.cancelScheduledValues(t);
-    level.setTargetAtTime(to, t, .014);
+    level.setTargetAtTime(1 - (1 - to) * effectsLevel, t, .014);
     level.setTargetAtTime(1, t + d, .121);
   }
   // Cast timbres: paper clicks, saw pointer, naval sonar, bending reed,
@@ -460,12 +468,49 @@
       }
     }
   }
+  // Travel has its own gate on the dry FX bus. Cutting to a fight can silence
+  // even the scheduled chimes, without muting the announcer or the score.
+  let flight;
+  function stopFlight() {
+    if (flight) ramp(flight, 0);
+    flight = null;
+  }
+  function travel(t, p, id, arriving) {
+    stopFlight();
+    flight = gain(cabinet.dry, 0);
+    flight.gain.setValueAtTime(1, t);
+    // The backing chord can change mid-flight. Tune the landing to the
+    // current bar, but let the destination fighter supply the timbre.
+    const step = track.step + (t - track.next) / track.dt;
+    const n = pitch(track.s, track.s.roots[Math.max(0, step >> 4) % 8]) + 24;
+    if (arriving) {
+      note(flight, 'round', t, n - 12, .22, .16, p * .4, {from: 8, slide: .11, h: .2});
+      note(flight, bouts[id].lead, t, n + 7, .19, .127, p * .64, {h: .27, lp: 4200, end: 1200});
+      note(flight, 'glass', t + .066, n + 12, .39, .157, p * .62, {h: .28});
+      note(flight, 'sine', t + .13, n + 24, .35, .036, -p * .28, {h: .24});
+      return;
+    }
+    // A launch pulse, then rising air and a Doppler bend toward mid-screen.
+    const glide = panTo(flight, p * .78);
+    if (glide !== flight) {
+      glide.pan.setValueAtTime(p * .78, t);
+      glide.pan.linearRampToValueAtTime(0, t + .4);
+    }
+    note(glide, 'sub', t, n - 24, .28, .19, 0, {from: 15, slide: .12, h: .24});
+    note(glide, 'mist', t, n + 7, .59, .118, 0, {from: -19, slide: .32, a: .08, h: .49, tail: .42, to: -12});
+    noise(glide, t, .55, .205, 0, 380, 5400, 1.35, .125, .44);
+    note(glide, 'glass', t + .135, n + 19, .33, .059, 0, {from: -12, slide: .18, h: .29, tail: .43, to: -7});
+  }
   function fx(type, pan = 0, ix = 0) {
-    if (!ac || muted) return;
+    if (!ac || muted || !effectsLevel) return;
     const t = ac.currentTime + .006, b = cabinet, p = clip(Number(pan) || 0), id = Math.abs(ix | 0) % 6;
     const blip = (n, delay = 0, d = .13, v = .134, tone = 'glass') =>
       note(b.room, tone, t + delay, n, d, v, p, {h: .19});
     switch (type) {
+      case 'depart':
+      case 'arrive':
+        travel(t, p, id, type === 'arrive');
+        break;
       case 'cursor':
         blip(77 + id, 0, .077, .159, 'reed');
         blip(89 + id, .031, .087, .127);
@@ -558,6 +603,9 @@
     }
   }
   function scene(next, ix = 0) {
+    if (next === 'settings') next = 'menu';
+    if (next === 'initials') next = 'ending';
+    if (next !== name || ix !== index) stopFlight();
     const isPause = next === 'pause';
     if (paused !== isPause && track) {
       fade(isPause ? .23 : 1, ac.currentTime, .07);
@@ -575,9 +623,27 @@
     if (!ac) setup();
     if (ac.state === 'suspended' || ac.state === 'interrupted') ac.resume().catch(() => {});
   }
+  // A short finite ramp avoids clicks while dragging and reaches exact zero.
+  function ramp(node, to) {
+    const t = ac.currentTime, g = node.gain, from = g.value;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(from, t);
+    g.linearRampToValueAtTime(to, t + .015);
+  }
+  function setLevels(music, effects) {
+    music = Number.isFinite(music) ? Math.max(0, clip(music)) : musicLevel;
+    effects = Number.isFinite(effects) ? Math.max(0, clip(effects)) : effectsLevel;
+    if (ac && music !== musicLevel) ramp(scoreOut, music);
+    if (ac && effects !== effectsLevel) {
+      ramp(effectsOut, effects);
+      if (!effects) ramp(duck, 1); // Don't leave music ducked for an inaudible call.
+    }
+    musicLevel = music;
+    effectsLevel = effects;
+  }
   function mute(on) {
     muted = !!on;
-    if (ac) output.gain.setTargetAtTime(muted ? 0 : .8, ac.currentTime, .017);
+    if (ac) ramp(output, muted ? 0 : .8);
   }
-  window.music = Object.freeze({unlock, scene, fx, mute});
+  window.music = Object.freeze({unlock, scene, fx, mute, setLevels});
 })();

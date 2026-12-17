@@ -42,15 +42,14 @@ function victoryOptions(i){
 const superBeat=.48;
 const pad=n=>String(Math.floor(n)).padStart(6,'0');
 let coached=false,runChain=0,matchChain=0,checkpoint=0;
-let practice=false,level=0,enemy=1,tour=[],score=0,best=0,secret=false;
-try{best=+localStorage.sc64||0}catch{}
+let practice=false,level=0,enemy=1,tour=[],score=0,secret=false;
 let heroes,shots,flashes,bell,timer,shock,freeze,endTimer,win,clock,chain,ai,impact,superCut,doneBonus;
 let keys=new Set(),buffer=[],lastMove=['',-1],held=new Set(),rounds=[0,0],round=1;
 function player(i,p){
  return {i,p,guardOff:-1,lastAbsorb:-1,idleT:0,idlePick:chooseIdle(),x:p?975:305,z:0,vel:0,speed:0,dir:p?-1:1,hp:100,bar:100,meter:practice?100:36,act:null,stun:0,guard:false,parry:0,reGuard:0,flash:0,dash:0,delay:0,dashDir:0,heat:0,shield:0,repeats:0,lastN:-1,stride:0,walkMix:0,power:0,marks:0,drag:0,slow:0,walk:false,combo:0,since:1,pose:null,action:'',label:0,except:0,pulse:0}
 }
 function startRun(){
- coached=false;
+ coached=typeof prefs!=='undefined'&&!prefs.tutorial;
  runChain=matchChain=checkpoint=score=0;level=0;rounds=[0,0];round=1;
  tour=[1,3,2,0,4,5].filter(j=>j!==selected);
  if(practice)tour=[(selected+1)%6];
@@ -78,7 +77,8 @@ function levelUp(){
 function finishBonus(points,pass){
  if(mode!=='bonus')return;award(points);checkpoint=score;doneBonus={points,pass};change('bonusEnd');sfx(pass?'clear':'back')
 }
-function award(n){if(practice)return;score+=Math.round(n);if(score>best){best=score;try{localStorage.sc64=best}catch{}}}
+// Ranking is settled when the player ends the run, not on every hit or retry.
+function award(n){if(!practice)score+=Math.round(n)}
 function flash(type,x,y,col,dur=.4,word='',r=1){
  flashes.push({type,x,y,col,t:0,dur,word,r,seed:Math.random()*91})
 }
