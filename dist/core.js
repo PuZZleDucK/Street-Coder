@@ -34,7 +34,8 @@ function faceAt(j,x,y,w,h,flip=false,zoom=1){
  c.save();region(x,y,w,h);c.translate(x+w*.5,y+h*.48);if(flip)c.scale(-1,1);
  c.drawImage(i,-i.width*u*s,-i.height*v*s,i.width*s,i.height*s);c.restore()
 }
-function change(m){if(m==='versus'){warm(selected);warm(enemy)}mode=m;age=0;hover=null;targets=[];window.music?.scene(m,selected)}
+let tookOff=false,landed=false;
+function change(m){if(m==='versus'){tookOff=landed=false;warm(selected);warm(enemy)}mode=m;age=0;hover=null;targets=[];window.music?.scene(m,selected)}
 function sfx(type,pan=0,index=selected){window.music?.fx(type,pan,index)}
 function bars(x,y,w,h,col){for(let i=0;i<w;i+=16)poly([x+i,y,x+i+8,y,x+i+8-h*.38,y+h,x+i-h*.38,y+h],col)}
 function stripes(){for(let i=-10;i<40;i++)line([i*60+time*45%60,0,i*60-350+time*45%60,720],'#969aff13',1)}

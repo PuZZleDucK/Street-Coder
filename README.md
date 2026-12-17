@@ -16,7 +16,11 @@ Open [localhost:8876](http://127.0.0.1:8876/). To play on your LAN, replace the 
 
 ## Play
 
-Press **M** or tap **Enable Sound** to hear the opening without skipping it. Enter, click or touch elsewhere to skip. Arrows and Enter or touch choose a fighter. Beat five opponents in first-to-two-round matches. Score extra points in the bug and server stages, in between matches. On a lost match, retry at the previous checkpoint. The high score is stored locally in that browser.
+Press **M** or tap **Enable Sound** to hear the opening without skipping it. Enter, click or touch elsewhere to skip. Use arrows and Enter or touch to choose a fighter. Beat five opponents in first-to-two-round matches. Score extra points in the bug and server stages between matches.
+
+**Player Select:** Pick a portrait or a destination on the map. The gold **1P** marker shows your home arena. Choose **Fight** to take off. Follow your jet to each rival, from the Atlantic coast all the way to the Moon. Enter or tap to skip the flight. Each win moves your departure point to the arena you just cleared; retries stay at the same stop.
+
+**Top three:** After a loss, retry from the previous checkpoint or press Escape to finish the run. Continuing doesn't log a separate score. If you qualify, choose **Enter Initials** after a loss or at the tournament ending. Type three letters or pick them on screen, then Enter or **Save**. Backspace corrects a letter; skipping keeps the score as `---`. The table is local to this browser and site, and carries over the old best score.
 
 Each fighter has three ready stances in motion. At each idle loop the game randomly chooses one of the other two. When a round ends by knockout or timeout, the winner rolls one of three celebrations with equal odds. The winning gesture and the fallen fighter's breathing continue until the cut.
 
@@ -30,7 +34,7 @@ In **Artwork → Anchor Map**, choose **Idle** and select **I / II / III** to co
 * Bugs: J/K/L or tap a lane. Spare the rubber ducks. Timed hits in gold earn extra points. Servers: connect IN to OUT; tap joints or select one with the arrows, then rotate with J or reverse with K. Link another rack within six seconds for a streak.
 * The cabinet recognizes a few commands. Try typing `duck` at the menu. Some older codes work too.
 
-Click or tap the FPS readout next to the speaker to switch between live FPS and the last 30 seconds’ high (▲) and low (▼). Both use half-second samples of the browser frame rate, independent of playback speed.
+**Settings:** The first-fight tutorial starts on and FPS starts off. Use up/down to choose and left/right to change, or tap a switch or drag a volume bar. Music and effects are independent. M mutes both without changing either level. Enabling FPS adds a readout next to the speaker; click or tap it to switch between live FPS and the last 30 seconds’ high (▲) and low (▼). Both use half-second samples of the browser frame rate, independent of playback speed. Reset High Scores asks for confirmation and leaves settings and practice progress intact.
 
 ### Lessons and Move Theatre
 
@@ -51,6 +55,7 @@ The [animation guide](CHARACTER-ANIMATION-v2.md) explains the green-screen workf
 Optional checks use Node.js without any additional packages:
 
     node qa/rules.cjs
+    node qa/cabinet.cjs
     node qa/joins.cjs --all-victories --all-loops
     node qa/movelab/facing.cjs
     node qa/movelab/cadence.cjs --all-victories

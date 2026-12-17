@@ -11,6 +11,7 @@
 # Ship portable tests and the finished attack sheet, not working captures.
 /qa/*
 !/qa/rules.cjs
+!/qa/cabinet.cjs
 !/qa/joins.cjs
 !/qa/movelab/
 /qa/movelab/*

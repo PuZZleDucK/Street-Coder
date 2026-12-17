@@ -1,5 +1,8 @@
 // An arcade backglass and a separate control deck on tall screens.
-function cabinetTrim(sx,sy,ox,oy){
+function menuTopOnTrim(){
+ let [,sy,,oy]=layout();return oy/sy>=260
+}
+function cabinetTrim(sx,sy,ox,oy,rail=0){
  if(!ox&&!oy)return;
  let dy=oy/sy,dx=ox/sx;
  c.save();c.translate(640,360);let k=Math.max(sw/sx/1280,sh/sy/720);c.scale(k,k);c.translate(-640,-360);
@@ -8,12 +11,33 @@ function cabinetTrim(sx,sy,ox,oy){
  for(let y of [-10,720])rect(0,y,W,10,grad(0,0,W,0,cyan,ink,hot));
  if(dy<145)return;
  let h=Math.min(1,dy/620),cy=720+dy*.5;
+ // Reserve the top edge for the enlarged utilities, never shrink the thumb deck.
+ dy-=rail;
  if(mode==='lab')return labTrim(dy,cy,h);
  if(mode==='fight')return fightTrim(dy,cy,h);
  if(mode==='showcase')artTrim(dy,cy,h);
+ else if(mode==='versus'&&!practice){
+  let u=Math.min(1,dy/415);
+  trimLogo(dy,377*u);
+  txt(circuit.stops[level?tour[level-1]:selected][5]+'   ›   '+circuit.stops[enemy][5],640,-308*u,68*u,gold,'center',1144,6);
+  for(let i=0;i<tour.length;i++){
+   let x=640+(i-2)*229,y=-146*u;
+   if(i!==4)line([x,y,x+229,y],i<level?gold:'#595471',10);
+   c.save();c.translate(x,y);c.scale(u,u);
+   circle(0,0,104,i===level?gold:ink);circle(0,0,93,color[tour[i]]);
+   c.beginPath();c.arc(0,0,93,0,TAU);c.clip();faceAt(tour[i],-92,-92,184,184,false,1.07);
+   if(i!==level)rect(-100,-100,200,200,ink+'9d');
+   if(i<level)line([-59,0,-15,40,61,-46],cyan,19);
+   c.restore()
+  }
+  txt(names[enemy].toUpperCase(),640,cy-217*h,61*h,color[enemy],'center',1088,6)
+ }
  else if(mode==='select'||mode==='pause'&&paused==='fight')playerTrim(dy,cy,h);
  else if(mode!=='menu'&&mode!=='intro')trimLogo(dy);
- else {bars(135,-dy*.54,1010,40,hot);circle(640,-dy*.5,100,ink);txt('</>',640,-dy*.49,65,gold)}
+ else if(mode==='menu'&&menuTopOnTrim()){
+  let scale=Math.min(3.25,(dy-46)/160);
+  menuTopThree(640-150*scale,-dy*.5-80*scale,scale)
+ }else {bars(135,-dy*.54,1010,40,hot);circle(640,-dy*.5,100,ink);txt('</>',640,-dy*.49,65,gold)}
 
  let game=mode==='bonus',menu=mode==='menu'||mode==='pause',enter=mode==='select'?'FIGHT':mode==='pause'?'RESUME':mode==='intro'?'SKIP':'START';
  let opts;
@@ -21,8 +45,9 @@ function cabinetTrim(sx,sy,ox,oy){
  else if(mode==='showcase')opts=[['left','‹'],['go',plate===3?'ART':'NEXT'],['right','›']];
  else if(menu)opts=[['up','↑'],['go',mode==='pause'&&pausePos?'EXIT':enter],['down','↓']];
  else if(mode==='select')opts=[['left','‹'],['go',practice?'LESSONS':enter],['right','›']];
- else if(mode==='intro')opts=[['go','»'],['go',enter],['go','»']];
- else opts=[['back','EXIT'],['go',mode==='lose'?'RETRY':mode==='ending'?'MENU':'NEXT'],['mute',muted?'SOUND':'MUTE']];
+ else if(mode==='versus')opts=[['back','BACK'],['go',!practice&&age<circuit.travelTime?'SKIP':'FIGHT'],['mute',muted?'SOUND':'MUTE']];
+ else if(mode==='intro')opts=[['mute',introSound&&!muted?'MUTE':'SOUND'],['go',enter],['go','»']];
+ else opts=[['back',mode==='lose'&&scoreRank()?'SCORE':'EXIT'],['go',mode==='lose'?'RETRY':mode==='ending'?scoreRank()?'SCORE':'MENU':'NEXT'],['mute',muted?'SOUND':'MUTE']];
  opts.forEach(([key,title],j)=>{
   let x=640+(j-1)*354,r=119*h;
   circle(x,cy+12,r,ink);circle(x,cy,r,j===1?gold:hot);ring(x,cy,r-8,snow,3);
