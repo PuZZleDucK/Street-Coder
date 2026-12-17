@@ -2,15 +2,32 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const source=['core','combat','coach','circuit','arcade','secrets','cabinet','app']
  .map(s=>fs.readFileSync('dist/'+s+'.js','utf8')).join('\n');
-function boot(localStorage,checks){
+function boot(localStorage,checks,audio='allowed'){
  const events={},addEventListener=(s,f)=>events[s]=f;
- const music={unlock(){},mute(){},fx(){},scene(){},setLevels(...levels){this.levels=levels}};
- const window={music,addEventListener},document={querySelector:()=>({getContext(){}})};
+ const music={running:audio==='allowed',attempts:0,unlock(){this.attempts++},mute(){},fx(){},scene(){},setLevels(...levels){this.levels=levels}};
+ const window={music,addEventListener,AudioContext:audio!=='missing'},document={querySelector:()=>({style:{},getContext(){}})};
  const Image=class {},devicePixelRatio=1,innerWidth=1280,innerHeight=720;
  const matchMedia=()=>({matches:false}),requestAnimationFrame=()=>{},warm=()=>{};
  const key=code=>events.keydown({code,key:code.replace(/^Key/,''),preventDefault(){}});
  eval(source+'\n'+checks)
 }
+for(const audio of ['allowed','blocked','missing'])boot(null,`
+ assert.equal(music.attempts,1);
+ assert.equal(mode,'intro');
+ age=time=2.5;key('KeyZ');
+ assert.equal(mode,'intro');assert.equal(age,2.5);assert.equal(time,2.5);
+ if(!music.running)assert.equal(music.attempts,2);
+ for(const pointerType of ['mouse','touch']){
+  canvas.onpointerdown({pointerType});
+  assert.equal(mode,'intro');assert.equal(age,2.5);assert(!muted);
+ }
+ for(const code of ['Enter','NumpadEnter','Escape','KeyJ','KeyK','KeyL','ArrowLeft','ArrowUp','KeyP']){
+  key(code);assert.equal(mode,'intro');assert.equal(age,2.5)
+ }
+ key('Space');assert.equal(mode,'menu');
+ key('NumpadEnter');assert.equal(mode,'select');
+`,audio);
+boot(null,"age=3;key('KeyM');assert.equal(mode,'intro');assert.equal(age,3);assert(!muted)",'blocked');
 const store={
  sc64:'4000',drill:'untouched',getItem(k){return this[k]??null},
  setItem(k,v){this[k]=v},removeItem(k){delete this[k]}
@@ -18,7 +35,7 @@ const store={
 boot(store,`
  assert.deepEqual(prefs,{tutorial:true,fps:false,music:1,effects:1});
  assert.deepEqual(highScores,[{initials:'---',score:4000}]);
- key('Enter');key('ArrowUp');key('Enter');
+ key('Space');key('ArrowUp');key('Enter');
  assert.equal(mode,'settings');
  key('Enter');key('ArrowDown');key('Enter');
  key('ArrowDown');key('ArrowLeft');key('ArrowDown');key('ArrowLeft');key('ArrowLeft');

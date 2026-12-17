@@ -1,6 +1,7 @@
 'use strict';
 let menuPos=0,switchTime=0,touch=matchMedia('(pointer: coarse)').matches,paused='',pauseAge=0,pausePos=0,muted=false;
 let seq='',seqTime=0,introSound=false;
+const audioCapable=!!(window.AudioContext||window.webkitAudioContext);
 const hints=['The engine weaves patterns.','Trust me. I know where that points.','One moth can stop a whole machine.','There should be one obvious way to win.','It works on my kernel.','The guidance computer stays online.'];
 const jokes=['UNDEFINED BEHAVIOR','SEGMENTATION FAULT','OUT OF MEMORY','MAX RECURSION DEPTH','MERGE CONFLICT','PRIORITY OVERFLOW'];
 function pick(n){selected=n;sfx('cursor');switchTime=time}
@@ -11,9 +12,11 @@ function togglePause(){
 }
 function leave(){paused='';resetKeys();menuPos=0;change('menu')}
 function onKey(k){
- if(mode==='intro'&&k==='mute'&&!introSound){introSound=true;music.unlock();sfx('cursor');return}
+ // Use the state shown on the last frame: this very press may have just
+ // unlocked a suspended context. Don't immediately mute it again.
+ if(k==='mute'&&!introSound&&!muted)return;
  if(k==='mute'){muted=!muted;music.mute(muted);return}
- if(mode==='intro'){change('menu');return}
+ if(mode==='intro')return;
  if(mode==='settings')return settingsKey(k);
  if(mode==='initials')return;
  if(mode==='lab')return moveLab.key(k);
@@ -105,15 +108,16 @@ function utility(d,rail){
  circle(xx,yy,22,ink);rect(xx-8,yy-9,5,18,snow);rect(xx+3,yy-9,5,18,snow);target(xx-25,yy-25,51,51,togglePause)
  }
  if(prefs.fps)target(x-63*scale,y-24*scale,39*scale,48*scale,()=>{fpsRange=!fpsRange});
- target(x-24*scale,y-24*scale,48*scale,48*scale,()=>onKey('mute'));
+ if(audioCapable)target(x-24*scale,y-24*scale,48*scale,48*scale,()=>onKey('mute'));
  c.save();c.translate(x,y);c.scale(scale,scale);x=y=0;
  if(prefs.fps)drawFps(x,y);
+ if(!audioCapable){c.restore();return}
  circle(x,y,22,ink);poly([x-12,y-4,x-7,y-4,x,y-11,x,y+11,x-7,y+4,x-12,y+4],snow);
- if(muted){line([x+4,y-5,x+13,y+5],hot,3);line([x+4,y+5,x+13,y-5],hot,3)}
+ if(muted||!introSound){line([x+4,y-5,x+13,y+5],hot,3);line([x+4,y+5,x+13,y-5],hot,3)}
  else for(let i=0;i<2;i++)line([x+4+i*4,y-5-i*4,x+6+i*5,y,x+4+i*4,y+5+i*4],gold,2);
  c.restore()
 }
-const binds={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Enter:'go',Space:'go',Escape:'back',KeyP:'pause',KeyM:'mute',KeyJ:'j',KeyK:'k',KeyL:'l',KeyB:'b'};
+const binds={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Enter:'go',NumpadEnter:'go',Space:'go',Escape:'back',KeyP:'pause',KeyM:'mute',KeyJ:'j',KeyK:'k',KeyL:'l',KeyB:'b'};
 // Demo directions belong to the playback clock, never to navigation keys.
 function press(k){
  if(mode==='fight'||mode==='lab'&&moveLab.interactive&&['left','right','up','down','j','k','l'].includes(k))keys.add(k);
@@ -155,12 +159,14 @@ function mapped(e){let [sx,sy,ox,oy]=layout();return [(e.clientX*sw/innerWidth-o
 function hitAt(x,y){return targets.findLast(t=>x>=t.x&&x<t.x+t.w&&y>=t.y&&y<t.y+t.h)}
 canvas.onpointerdown=e=>{
  music.unlock();if(e.pointerType==='touch')touch=true;
+ if(mode==='intro')return;
  canvas.setPointerCapture(e.pointerId);let [x,y]=mapped(e),k=pointerKey(x,y);
  if(k){pointers.set(e.pointerId,k);press(k);return}
  let hit=hitAt(x,y);
  if(hit){
   if(mode==='settings')hit.fun(x,y,e.pointerId);else hit.fun()
- }else if(arrowClick(x,y))return;else if(['intro','versus'].includes(mode))onKey('go')
+ }else if(mode==='versus')onKey('go');
+ else if(mode==='showcase')arrowClick(x,y)
 };
 canvas.onpointermove=e=>{
  let [x,y]=mapped(e),t=hitAt(x,y);
@@ -171,15 +177,23 @@ canvas.onpointermove=e=>{
  }else if(e.pointerType!=='touch'){canvas.style.cursor=t?'pointer':'default';t?.over?.()}
 };
 canvas.onpointerup=canvas.onpointercancel=e=>{
+ // A tap may grant audio playback only on release, not on touch-down.
+ if(e.type==='pointerup'&&e.pointerType!=='mouse'&&!music.running)music.unlock();
  if(volumeDrag?.id===e.pointerId)volumeDrag=null;
  releaseKey(pointers.get(e.pointerId));pointers.delete(e.pointerId)
 };
 addEventListener('keydown',e=>{
- if(mode==='initials'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){initialsKey(e);return}
- if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&listen(e))return;
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(mode==='initials'){initialsKey(e);return}
+ // Resume on ordinary input, including unbound keys. Never consume the
+ // first action or restart the opening just to get audio.
+ if(!e.repeat&&!music.running)music.unlock();
+ if(!e.repeat&&listen(e))return;
  let k=mode==='lab'?({KeyQ:'prev',KeyE:'next',KeyR:'retry',KeyV:'try',KeyF:'slow',KeyI:'list',KeyC:'cycle'}[e.code]||binds[e.code]):binds[e.code];
- if(!k||e.ctrlKey||e.metaKey||e.altKey)return;
- e.preventDefault();if(e.repeat)return;music.unlock();
+ if(!k)return;
+ e.preventDefault();if(e.repeat)return;
+ // Space and Enter share "go" elsewhere. Only physical Space skips the intro.
+ if(mode==='intro'&&e.code==='Space'){change('menu');return}
  if(mode==='menu'&&e.code==='KeyA'&&seq.endsWith('b'))k='a';
  press(k)
 });
@@ -227,6 +241,7 @@ function drawFps(x,y){
 let before=0;
 function frame(now){
  sampleFps(now);
+ introSound=music.running===true;
  let dt=Math.min(.066,(now-before)/1000);before=now;time+=dt;age+=dt;targets=[];
  let [sx,sy,ox,oy]=layout();c.setTransform(sx,0,0,sy,ox,oy);
  if(ox||oy){bg('#191139');for(let i=-27;i<40;i++)line([-900,40*i,2200,40*i-440],'#372354',3)}
@@ -256,4 +271,6 @@ function frame(now){
  treat();c.restore();utility(d,rail);
  requestAnimationFrame(frame)
 }
-change('intro');requestAnimationFrame(frame);
+change('intro');
+music.unlock(); // Start with the first frame if autoplay is allowed. Never wait for it.
+requestAnimationFrame(frame);

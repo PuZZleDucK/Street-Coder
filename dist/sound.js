@@ -1,13 +1,31 @@
 /* Street Coder • stereo score and arcade cabinet
- * No audio files. The score is in scale degrees; all voices (including the
- * announcer) are built in the browser from oscillators, filters and noise.
+ * Local announcer takes over a synthesised score and effects.
  */
 (() => {
   'use strict';
   let ac, output, scoreOut, effectsOut, scoreSpace, duck, cabinet, wind, waves, track;
   let musicLevel = 1, effectsLevel = 1;
   let name = 'intro', index = 0, muted = false, paused = false;
-  const speech = Object.create(null);
+  const speech = Object.create(null), takes = Object.create(null);
+  // Decode independently of audio-device permission. A slow or missing take
+  // must never stall the intro, delay a cue or play it after the fact.
+  async function loadVoices(fighters, url) {
+    const files = {start: 'street-coder', round: 'ready', go: 'fight', ko: 'ko'};
+    fighters.forEach((id, i) => files['win' + i] = id + '-wins');
+    let decoder;
+    const loaded = await Promise.all(Object.entries(files).map(async ([key, file]) => {
+      try {
+        const res = await fetch(url(file), {priority: key === 'start' ? 'auto' : 'low'});
+        if (!res.ok) return false;
+        decoder ||= new OfflineAudioContext(1, 1, 32000);
+        takes[key] = await decoder.decodeAudioData(await res.arrayBuffer());
+        return true;
+      } catch { return false; }
+    }));
+    return loaded.every(Boolean);
+  }
+  const script = globalThis.document?.currentScript?.src;
+  if (script) loadVoices(ids, file => new URL('audio/' + file + '.wav', script));
   const PI = Math.PI, TAU = PI * 2;
   const hz = n => 440 * 2 ** ((n - 69) / 12);
   const clip = x => Math.min(1, Math.max(-1, x));
@@ -65,7 +83,10 @@
     return {dry: out, room, dub, verbSend, echoSend};
   }
   function setup() {
-    ac = new (window.AudioContext || window.webkitAudioContext)({latencyHint: 'interactive'});
+    // Some devices disallow creating the context itself before the first gesture.
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)({latencyHint: 'interactive'});
+    } catch { return; }
     output = gain(ac.destination, muted ? 0 : .8);
     const limit = ac.createDynamicsCompressor();
     limit.threshold.value = -11;
@@ -379,7 +400,8 @@
     go: 'f137/197 a148/181 e44/158 y77/144 _68/127 t46/123',
     ko: 'K48/222 e104/201 y31/192 i126/170 _149/231 o218/161 u178/112'
   };
-  function speak(key, t) {
+  function synthCall(key) {
+    if (!calls[key]) return;
     if (!speech[key]) {
       const line = calls[key].split(' ').map(token => {
         const [dur, pitch] = token.slice(1).split('/').map(Number);
@@ -431,10 +453,38 @@
       for (let i = 0; i < length; i++) data[i] /= peak;
       speech[key] = buf;
     }
-    const src = ac.createBufferSource();
-    src.buffer = speech[key];
-    src.connect(gain(cabinet.room, .377));
-    src.start(t + .009);
+    return speech[key];
+  }
+  // One announcer mic. Fade out an interrupted cue on a countdown skip
+  // instead of letting it play over the next word.
+  let mic;
+  function hush() {
+    if (mic && mic.end > ac.currentTime) {
+      ramp(mic.fader, 0);
+      mic.src.stop(ac.currentTime + .016);
+      ramp(duck, 1);
+    }
+    mic = null;
+  }
+  function speak(key, t) {
+    const recording = takes[key], buffer = recording || synthCall(key);
+    if (!buffer) return; // No synthesised names: omit just this winner call.
+    hush();
+    const src = ac.createBufferSource(), fader = ac.createGain();
+    src.buffer = buffer;
+    src.connect(fader);
+    if (recording) {
+      const echo = key === 'start' ? .56 : .29;
+      fader.connect(gain(cabinet.room, 1.12 - echo));
+      fader.connect(gain(cabinet.dub, echo));
+    } else fader.connect(gain(cabinet.room, .377));
+    // Let the two notes of the round bell lead “Ready?” so the previous
+    // winner has room to finish, without delaying the start of play.
+    const lead = key === 'round' ? .15 : key === 'ko' ? .085 : .026;
+    const at = t + lead;
+    dip(t, lead + buffer.duration - (key === 'start' ? .146 : .05), recording ? .33 : .41);
+    mic = {src, fader, end: at + buffer.duration};
+    src.start(at);
   }
   function dip(t, d, to = .55) {
     const level = duck.gain;
@@ -521,14 +571,18 @@
       case 'back':
         blip(69, 0, .117, .082, 'wire'); blip(62, .056);
         break;
+      case 'win':
+        speak('win' + id, t);
+        break;
       case 'start':
       case 'round':
       case 'go':
+      case 'timeout':
       case 'ko': {
-        const knockout = type === 'ko', go = type === 'go', round = type === 'round';
-        dip(t, knockout || type === 'start' ? .92 : .51, .41);
-        speak(type, t + (knockout ? .109 : .017));
-        if (round) {
+        const knockout = type === 'ko' || type === 'timeout', go = type === 'go';
+        if (type === 'timeout') dip(t, .45);
+        else speak(type, t);
+        if (type === 'round') {
           blip(69, 0, .82, .078);
           blip(76, .091, .97, .063);
         } else {
@@ -605,6 +659,7 @@
   function scene(next, ix = 0) {
     if (next === 'settings') next = 'menu';
     if (next === 'initials') next = 'ending';
+    if (next === 'menu' || next === 'pause') hush();
     if (next !== name || ix !== index) stopFlight();
     const isPause = next === 'pause';
     if (paused !== isPause && track) {
@@ -616,12 +671,19 @@
     if (name === next && index === n) return;
     name = next;
     index = n;
+    // The intro and menu are two arrangements of the home theme. Keep the
+    // beat, scheduled notes and echo tails; only change future pulses.
+    if (next === 'menu' && track?.scene === 'intro') {
+      track.scene = next;
+      track.stage = n;
+      return;
+    }
     startScene();
   }
   function unlock() {
     if (!window.AudioContext && !window.webkitAudioContext) return;
     if (!ac) setup();
-    if (ac.state === 'suspended' || ac.state === 'interrupted') ac.resume().catch(() => {});
+    if (ac && (ac.state === 'suspended' || ac.state === 'interrupted')) ac.resume().catch(() => {});
   }
   // A short finite ramp avoids clicks while dragging and reaches exact zero.
   function ramp(node, to) {
@@ -645,5 +707,8 @@
     muted = !!on;
     if (ac) ramp(output, muted ? 0 : .8);
   }
-  window.music = Object.freeze({unlock, scene, fx, mute, setLevels});
+  window.music = Object.freeze({
+    unlock, scene, fx, mute, setLevels, loadVoices,
+    get running() { return ac?.state === 'running'; }
+  });
 })();

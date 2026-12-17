@@ -39,19 +39,19 @@ function cabinetTrim(sx,sy,ox,oy,rail=0){
   menuTopThree(640-150*scale,-dy*.5-80*scale,scale)
  }else {bars(135,-dy*.54,1010,40,hot);circle(640,-dy*.5,100,ink);txt('</>',640,-dy*.49,65,gold)}
 
- let game=mode==='bonus',menu=mode==='menu'||mode==='pause',enter=mode==='select'?'FIGHT':mode==='pause'?'RESUME':mode==='intro'?'SKIP':'START';
+ if(mode==='intro')return;
+ let game=mode==='bonus',menu=mode==='menu'||mode==='pause',enter=mode==='select'?'FIGHT':mode==='pause'?'RESUME':'START';
  let opts;
  if(game)opts=level===3?[['k','↺'],['j','↻'],['pause','II']]:[['j','J'],['k','K'],['l','L']];
  else if(mode==='showcase')opts=[['left','‹'],['go',plate===3?'ART':'NEXT'],['right','›']];
  else if(menu)opts=[['up','↑'],['go',mode==='pause'&&pausePos?'EXIT':enter],['down','↓']];
  else if(mode==='select')opts=[['left','‹'],['go',practice?'LESSONS':enter],['right','›']];
  else if(mode==='versus')opts=[['back','BACK'],['go',!practice&&age<circuit.travelTime?'SKIP':'FIGHT'],['mute',muted?'SOUND':'MUTE']];
- else if(mode==='intro')opts=[['mute',introSound&&!muted?'MUTE':'SOUND'],['go',enter],['go','»']];
  else opts=[['back',mode==='lose'&&scoreRank()?'SCORE':'EXIT'],['go',mode==='lose'?'RETRY':mode==='ending'?scoreRank()?'SCORE':'MENU':'NEXT'],['mute',muted?'SOUND':'MUTE']];
  opts.forEach(([key,title],j)=>{
   let x=640+(j-1)*354,r=119*h;
   circle(x,cy+12,r,ink);circle(x,cy,r,j===1?gold:hot);ring(x,cy,r-8,snow,3);
-  txt(title,x,cy,(title.length===1&&mode!=='menu'&&mode!=='intro'?104:67)*h,ink,'center',174*h);
+  txt(title,x,cy,(title.length===1&&mode!=='menu'?104:67)*h,ink,'center',174*h);
   target(x-r,cy-r,2*r,2*r,()=>onKey(key))
  });
  if(mode==='bonus'){

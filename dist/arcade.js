@@ -134,11 +134,7 @@ function intro(){
  c.restore()
  }else if(t<5.74)rollCall(t-1.16);
  else{let p=t-5.74;burst(640,340,440*p,'#ff17714d');logo(640,330,.15+1.37*(1-(1-clamp(p*3))**4));if(p<.25){c.globalAlpha=1-4*p;rect(0,0,W,H,snow);c.globalAlpha=1}}
- txt('SKIP  ›',1198,677,22,snow,'right',130,5,'mono');target(0,0,W,H,()=>change('menu'));
- poly([47,648,328,648,307,707,26,707],ink);
- poly([40,648,46,648,26,707,20,707],cyan);
- txt(introSound&&!muted?'♪  SOUND ON':touch?'♪  ENABLE SOUND':'M  •  ENABLE SOUND',177,674,23,cyan,'center',244,0,'mono');
- target(20,625,316,95,()=>onKey('mute'))
+ if(!touch)txt('SPACE  /  SKIP',1235,677,22,snow,'right',235,5,'mono');
 }
 const menuOpts=['NEW GAME','PRACTICE','ARTWORK','SETTINGS'];
 function menuPoster(side){

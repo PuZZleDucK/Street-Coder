@@ -4,7 +4,7 @@
 
 Six programmers enter an arcade tournament. Deal punch cards as Ada Lovelace, catch exceptions as Guido van Rossum, or force-push your opponent across the arena as Linus Torvalds. Between fights, fix servers and squash bugs.
 
-The complete HTML5 game lives in [dist/](dist/), including the unbundled JavaScript source, artwork and synthesised audio. No build step, package installation or third-party runtime dependencies.
+The complete HTML5 game lives in [dist/](dist/), including the unbundled JavaScript source, artwork and audio. No build step, package installation or third-party runtime dependencies.
 
 ## Run locally
 
@@ -16,7 +16,9 @@ Open [localhost:8876](http://127.0.0.1:8876/). To play on your LAN, replace the 
 
 ## Play
 
-Press **M** or tap **Enable Sound** to hear the opening without skipping it. Enter, click or touch elsewhere to skip. Use arrows and Enter or touch to choose a fighter. Beat five opponents in first-to-two-round matches. Score extra points in the bug and server stages between matches.
+The intro plays straight through to the menu. Music starts immediately where allowed. Otherwise click or tap anywhere to start the music without interrupting the animation. **Only Spacebar skips the intro.** Press **M** to toggle mute.
+
+Use arrows and Enter or touch to choose a fighter. Beat five opponents in first-to-two-round matches. Score extra points in the bug and server stages between matches.
 
 **Player Select:** Pick a portrait or a destination on the map. The gold **1P** marker shows your home arena. Choose **Fight** to take off. Follow your jet to each rival, from the Atlantic coast all the way to the Moon. Enter or tap to skip the flight. Each win moves your departure point to the arena you just cleared; retries stay at the same stop.
 
@@ -51,6 +53,8 @@ Open **I / Move List** to jump to any command. In the list, use arrows and Enter
 ## Development
 
 The [animation guide](CHARACTER-ANIMATION-v2.md) explains the green-screen workflow and how the animation clips join. The six original portraits, finished artwork and animation atlases are included. The game loads the active pair’s atlases at the versus screen.
+
+The [announcer recordings](dist/audio/) use Charlie via DaVinci AI (ElevenLabs v3). “Street Coder!”, “Ready?”, “Fight!”, “K.O.” and all six round winners play through the effects volume control. A timeout names the winner without calling a knockout. The game synthesises its music and effects locally. If a recording hasn't loaded, the original synthesised call plays instead, or the winner's name is skipped. No voice service is contacted during play.
 
 Optional checks use Node.js without any additional packages:
 

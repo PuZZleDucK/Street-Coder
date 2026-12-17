@@ -169,7 +169,7 @@ function battlefield(){
   txt('ENTER   /   CPU: '+['IDLE','GUARD','SPARRING'][ai.drill||0],640,654,22,gold,'center',500,7,'mono');
   target(390,620,500,75,()=>fightPress('go'))
  }
- if(bell>0){let prompt=bell>.78?'ROUND '+round:'FIGHT!';txt(prompt,640,336,bell>.78?95:143,gold,'center',790,19)}
+ if(bell>0){let prompt=bell>fightBanner?'ROUND '+round:'FIGHT!';txt(prompt,640,336,bell>fightBanner?95:143,gold,'center',790,19)}
  if(endTimer>.74){
   // Leave the winner space to spread both arms, even on a mid-stage timeout.
   const x=(win?a:b).x,room=Math.min(686,Math.max(x,W-x)-190);
