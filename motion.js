@@ -59,9 +59,10 @@ function loadedPair(){
  }
  return true
 }
-function hasTake(k){return !!motion?.clips[k] && pages.length>0 && pages.every(i=>i.decoded&&ready(i))}
+function take(k){return motion?.clips[k]||motion?.loops?.[k]}
+function hasTake(k){return !!take(k) && pages.length>0 && pages.every(i=>i.decoded&&ready(i))}
 function expose(key,t){
- let clip=motion.clips[key],last=clip.frames.at(-1);if(t<0)return clip.from;
+ let clip=take(key),last=clip.frames.at(-1);if(t<0)return clip.from;
  // Exposure weights are rounded. At the exact end always hold the actual join.
  if(t>=clip.duration)return last;
  if(clip.koTicks){
@@ -75,8 +76,18 @@ function expose(key,t){
 }
 function atlasDraw(tag,x,y,height,flip=false){
  let cell=motion.frames[tag],img=pages[cell.page],sz=height/motion.referenceHeight,[rx,ry]=motion.root,[w,h]=motion.cell;
- c.save();c.translate(x,y);c.scale(flip?-sz:sz,sz);c.drawImage(img.pixels||img,cell.x,cell.y,w,h,-rx,-ry,w,h);c.restore();
+ // The loop sheet stores only the inked area. Root and palm coordinates
+ // are still measured in the same full cell as the shared anchor.
+ let dx=0,dy=0;
+ if(cell.crop)[dx,dy,w,h]=cell.crop;
+ c.save();c.translate(x,y);c.scale(flip?-sz:sz,sz);c.drawImage(img.pixels||img,cell.x,cell.y,w,h,dx-rx,dy-ry,w,h);c.restore();
  return [(cell.palm[0]-rx)*sz*(flip?-1:1),(cell.palm[1]-ry)*sz]
+}
+const followThrough={fall:'down',victory:'win',victory2:'win2',victory3:'win3'};
+function finishTag(key,t){
+ const clip=take(key),tail=followThrough[key],cycle=take(tail);
+ if(!cycle||t<clip.duration)return expose(key,t);
+ return expose(tail,(t-clip.duration)%cycle.duration)
 }
 function showClip(r,d,duration){
  if(!hasTake(r.key))return false;
@@ -84,8 +95,11 @@ function showClip(r,d,duration){
  let t=(d%(duration+(loop?0:.44)))*clip.duration/duration;
  if(r.key==='walk'&&variant)t=clip.duration-Math.max(.000001,t);
  let high=victoryKeys.includes(r.key)||['hit','stand','cast-hit','air-hit','stagger','break','fall'].includes(r.key);
- let h=high?164:193;
- atlasDraw(expose(r.key,t),1136,456,h);return true
+ let h=high?164:193,tail=followThrough[r.key],tag;
+ if(take(tail))tag=variant?expose(tail,d%duration):finishTag(r.key,d%duration);
+ else if(r.key==='idle'&&take(idleKeys[variant]))tag=expose(idleKeys[variant],t);
+ else tag=expose(r.key,t);
+ atlasDraw(tag,1136,456,h);return true
 }
 // Animation selection is separate from the simulation. Use only accepted full
 // clips; where not yet filmed, hold a registered approved join, not a fake tween.
@@ -97,20 +111,21 @@ function nativePose(node,height=316){
 }
 function atBeat(key,p,fallback){
  if(hasTake(key)){
-  let clip=motion.clips[key],tag=expose(key,p*clip.duration);
+  let clip=take(key),tag=expose(key,p*clip.duration);
   return atlasDraw(tag,0,0,316,true)
  }
  return nativePose(fallback)
 }
 function liveDraw(f){
- let t=clock;
  if(f.pose==='V'){
   let via=({C:'return',G:'uncover',A:'land',H:'stand'})[f.finishFrom],settle=via?.18:0;
   if(endTimer<settle)return atBeat(via,endTimer/settle,'N');
-  return atBeat(f.victory||'victory',clamp((endTimer-settle)/law.V),endTimer<.17?'N':'V')
+  let key=f.victory||'victory';
+  if(hasTake(key))return atlasDraw(finishTag(key,endTimer-settle),0,0,316,true);
+  return nativePose(endTimer<.17?'N':'V')
  }
  if(f.pose==='F'&&endTimer<law.H.in)return atBeat(f.reaction||'hit',endTimer/law.H.in,'H');
- if(f.pose==='F')return atBeat('fall',clamp((endTimer-law.H.in)/law.F),endTimer<.35?'H':'F');
+ if(f.pose==='F')return hasTake('fall')?atlasDraw(finishTag('fall',endTimer-law.H.in),0,0,316,true):nativePose(endTimer<.35?'H':'F');
  if(f.stun>0){
   let elapsed=clock-f.lastImpact;
   if(elapsed<.07)return atBeat(f.reaction,elapsed/.07,'H');
@@ -143,5 +158,6 @@ function liveDraw(f){
   for(let i=-4;i<=4;i++)rect(i*24-13,-1,22,3,cyan);
   let wrist=nativePose('N');c.restore();return wrist
  }
- return atBeat('idle',((t-f.idleAt)/1.2)%1,'N')
+ let key=idleKeys[f.idlePick];
+ return atBeat(take(key)?key:'idle',Math.max(0,f.idleT)/law.N.idle,'N')
 }

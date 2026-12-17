@@ -65,6 +65,8 @@ function poseDraw(node,x,y,h){
  c.drawImage(img,l-1,t-1,w+2,dh+2,x-w*z/2,y-dh*z/2,(w+2)*z,(dh+2)*z)
 }
 function setRoute(i){variant=0;route=(i+routes.length)%routes.length;routeT=time;sfx('cursor')}
+function setVariant(i){variant=i;routeT=time;sfx('cursor')}
+function mapSpeed(){routeT=time-(time-routeT)*(half?.5:2);half=!half}
 function joinBench(){
  bg(grad(0,0,0,720,'#1b1539',ink));stripes();
  for(let j=0;j<routes.length;j++){
@@ -88,19 +90,19 @@ function joinBench(){
  if(times.length)times.forEach(([name],i)=>{
    let x=1133+(i-(times.length-1)/2)*73;
    txt(name,x,83,20,i===variant?gold:'#a595b9','center',68,0,'mono');
-   target(x-34,61,68,43,()=>{variant=i;routeT=time;sfx('cursor')})
+   target(x-34,61,68,43,()=>setVariant(i))
  });
  rect(992,79,3,551,'#534278');
  txt(r.name.toUpperCase(),1133,142,31,gold,'center',238);
- txt(r.from+' → '+r.to+'  '+Math.round(duration*1000)+'ms',1133,184,20,cyan,'center',230,0,'mono');
+ txt(routeFrom(r)+' → '+r.to+'  '+Math.round(duration*1000)+'ms',1133,184,20,cyan,'center',230,0,'mono');
  if(!showClip(r,d,duration))poseDraw(p<.52?r.from:r.to,1134,352,227);
  let failed=pages.some(missingPage);
  txt(failed?'LOAD FAILED › RETRY':hasTake(r.key)?'MOTION':motion?.clips[r.key]?'LOADING…':'ENDPOINTS',1133,511,17,failed?gold:snow,'center',220,0,'mono');
  if(failed)target(1004,485,259,52,retryPages);
  txt('‹',1030,582,43,gold);txt(half?'½×':'1×',1131,582,29,gold);txt('›',1230,582,43,gold);
- target(994,551,70,64,()=>setRoute(route-1));target(1080,551,104,64,()=>half=!half);target(1198,550,81,64,()=>setRoute(route+1));
+ target(994,551,70,64,()=>setRoute(route-1));target(1080,551,104,64,mapSpeed);target(1198,550,81,64,()=>setRoute(route+1));
  txt('‹  ARTWORK',24,42,23,gold,'left');target(0,0,193,88,()=>plate=0);
- txt('SELECT AN ARROW',1133,670,18,cyan,'center',241,0,'mono');
+ txt(times.length?'K  NEXT   L  SPEED':'SELECT AN ARROW',1133,670,18,cyan,'center',241,0,'mono');
  txt('↑ ↓  PLATE',825,670,18,snow,'left',164,0,'mono')
 }
 function arrowClick(x,y){
@@ -110,7 +112,11 @@ function arrowClick(x,y){
  if(j<0)return false;setRoute(j);return true
 }
 
+function routeFrom(r){return variant&&take(followThrough[r.key])?r.to:r.from}
 function castTimes(r){
+ if(r.key==='idle'&&take('idle3'))return ['I','II','III'].map(name=>[name,law.N.idle]);
+ const cycle=take(followThrough[r.key]);
+ if(cycle)return [['FULL',take(r.key).duration+cycle.duration],['LOOP',cycle.duration]];
  if(r.key==='chain')return [['J→K',law.C.special[0]],['K→L',law.C.super[0]]];
  if(r.key==='walk'){let t=motion?.clips.walk?.duration||r.dur;return [['IN',t],['OUT',t]]}
  if(!['deal','return','air-deal','air-return'].includes(r.key))return [];
