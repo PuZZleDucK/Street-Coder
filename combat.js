@@ -39,7 +39,7 @@ function victoryOptions(i){
  const clips=typeof reels!=='undefined'&&reels[ids[i]]?.meta.clips;
  return victoryKeys.filter((key,n)=>!n||clips?.[key])
 }
-const superBeat=.48;
+const superBeat=.48,fightBanner=.78;
 const pad=n=>String(Math.floor(n)).padStart(6,'0');
 let coached=false,runChain=0,matchChain=0,checkpoint=0;
 let practice=false,level=0,enemy=1,tour=[],score=0,secret=false;
@@ -58,7 +58,7 @@ function startRun(){
 function resetKeys(){keys.clear();buffer=[];lastMove=['',-1];held.clear()}
 function startFight(){
  change('fight');window.music.scene('fight',enemy);
- setupBout();sfx('round')
+ setupBout();sfx(practice?'go':'round')
 }
 function setupBout(){
  resetKeys();
@@ -350,7 +350,7 @@ function jump(f){
 function fightPress(k){
  if(endTimer)return;
  if(k==='go'&&practice){ai.drill=((ai.drill||0)+1)%3;call(heroes[1],['IDLE','GUARD','SPARRING'][ai.drill]);return}
- if(k==='go'&&bell>0){bell=.01;return}
+ if(k==='go'&&bell>0){if(bell>fightBanner)sfx('go');bell=.01;return}
  if(k==='left'||k==='right'){
   if(lastMove[0]===k&&clock-lastMove[1]<.27){
    let f=heroes[0];if(f.z===0&&!f.stun&&!f.act&&!f.delay){f.dash=.15;f.delay=.48;f.dashDir=k==='left'?-1:1;ai.read=0;ai.recent.length=0;sfx('dash')}
@@ -400,10 +400,16 @@ function tickFighter(f,o,dt){
  if(practice&&!f.dummy&&!o.dummy){if(!f.p)f.meter=100;f.heat=0;if(o.since>1.72)f.hp=100}
 }
 function fightStep(dt){
- if(bell>0){for(let f of heroes)stepIdle(f,dt);bell-=dt;if(bell<=0)sfx('go');return}
+ if(bell>0){
+  for(let f of heroes)stepIdle(f,dt);
+  if(bell>fightBanner&&bell-dt<=fightBanner)sfx('go');
+  bell-=dt;return
+ }
  if(endTimer){
  let loser=heroes[win?1:0];
  if(endTimer<loser.floorAt&&endTimer+dt>=loser.floorAt)sfx('landed',loser.x/640-1,loser.i);
+ // The name follows K.O. during the pose, before the next round at 2.25s.
+ if(!practice&&endTimer<1&&endTimer+dt>=1)sfx('win',0,heroes[win?0:1].i);
  endTimer+=dt;
  if(endTimer>2.25){
  if(!win&&rounds[1]===2)change('lose');
@@ -454,7 +460,7 @@ function fightStep(dt){
  shots.unshift(...keep);
  for(let f of flashes)f.t+=dt;flashes=flashes.filter(f=>f.t<f.dur);
  if((!a.hp||!b.hp||timer===0)&&(!practice||b.dummy)){
-  win=a.hp>b.hp;rounds[win?0:1]++;endTimer=.001;shots=[];flashes=[];sfx('ko');shock=freeze=0;
+  win=a.hp>b.hp;rounds[win?0:1]++;endTimer=.001;shots=[];flashes=[];sfx(timer?'ko':'timeout');shock=freeze=0;
   for(let f of heroes){
    f.flash=f.dash=0;f.finishFrom=f.stun?'H':f.act?'C':f.z?'A':f.guard?'G':'N';
    f.act=null;f.guard=false;f.stun=0;f.pose=f.p===Number(!win)?'V':'F';f.walk=false;

@@ -26,7 +26,10 @@ function goLive(skip=false){
   f.lastN=-1;f.label=0;f.stun=0;f.act=null
  }
  superCut=freeze=shock=0;
- flash('word',640,235,gold,.94,'LIVE!');sfx('go')
+ flash('word',640,235,gold,.94,'LIVE!');
+ // Enter can skip both the bell and the coach in quick succession.
+ // Keep the first "Fight!" intact instead of restarting the same word.
+ if(!skip||clock>=1)sfx('go')
 }
 function teach(dt){
  if(!coaching()||bell>0||endTimer)return;
