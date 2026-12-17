@@ -120,7 +120,7 @@ function settingsKey(k){
   else if(dir||k==='up'||k==='down'){erase=!erase;sfx('cursor')}
   return
  }
- if(k==='back'||accept&&settingPos===5){leave();menuPos=3;sfx('back');return}
+ if(k==='back'||accept&&settingPos===5){leave();menuPos=menuOpts.indexOf('SETTINGS');sfx('back');return}
  if(k==='up'||k==='down'){settingPos=(settingPos+(k==='up'?5:1))%6;sfx('cursor');return}
  if(!accept&&!dir)return;
  let i=settingPos,v=prefs[settingKeys[i]];

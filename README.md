@@ -36,6 +36,10 @@ In **Artwork → Anchor Map**, choose **Idle** and select **I / II / III** to co
 * Bugs: J/K/L or tap a lane. Spare the rubber ducks. Timed hits in gold earn extra points. Servers: connect IN to OUT; tap joints or select one with the arrows, then rotate with J or reverse with K. Link another rack within six seconds for a streak.
 * The cabinet recognizes a few commands. Try typing `duck` at the menu. Some older codes work too.
 
+**Fight music:** Each opponent brings their own [theme](soundtrack.md). Every round opens with a new arrangement. When either life bar turns red, the rhythm changes without losing the beat. If both fighters recover out of the red, the regular mix returns.
+
+**Soundtrack:** Below Artwork, listen to the five-note signature, the menu and bonus scores, and all six opponent themes. Use ↑/↓ or tap a track. On a fighter, press → once to hear the same round at low health, then ← to switch back without losing the beat. Changing rounds in either direction starts the new mix from the beginning. Enter or Replay restarts the current mix. Escape or Back returns to the menu. Listening here doesn't override the live fight music.
+
 **Settings:** The first-fight tutorial starts on and FPS starts off. Use up/down to choose and left/right to change, or tap a switch or drag a volume bar. Music and effects are independent. M mutes both without changing either level. Enabling FPS adds a readout next to the speaker; click or tap it to switch between live FPS and the last 30 seconds’ high (▲) and low (▼). Both use half-second samples of the browser frame rate, independent of playback speed. Reset High Scores asks for confirmation and leaves settings and practice progress intact.
 
 ### Lessons and Move Theatre

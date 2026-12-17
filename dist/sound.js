@@ -344,16 +344,83 @@
     }
   }
 
+  // Shared by the listening room and live fights. The first five attacks come from home:
+  // 7---.642 4- in D Dorian. All six guests can voice the call in their key.
+  const intervals = [0, -2, -5, -9, -5];
+  // Keep the pitch contour, but let a stage write its own rhythm and gates.
+  const signatureRhythm = {at: [0, 10, 12, 14, 16], gate: [8, 2, 2, 2, 6]};
+  function motif(offset, tonic, rhythm = signatureRhythm) {
+    const i = rhythm.at.indexOf(offset);
+    return i < 0 ? null : [tonic + intervals[i], rhythm.gate[i]];
+  }
+  function signature({b, dt}, step, t) {
+    const call = motif(step % 32, 74);
+    if (call) note(b.room, 'glass', t, call[0], call[1] * dt, .23, 0,
+      {a: .011, h: .53, s: .56, lp: 4400, end: 1400});
+  }
+  const synth = Object.freeze({note, noise, kick, snare, tom, hat, pad, lead,
+    pitch, hz, minor, dorian, major, phrygian, motif});
+  const album = [
+    {title: 'Motif', bpm: home.bpm, play: signature},
+    {title: 'Menu', bpm: home.bpm, original: 'menu'},
+    {title: 'Bonus Rounds', bpm: bonus.bpm, original: 'bonus'},
+    {title: 'The Difference Engine', bpm: 132, id: 'ada'},
+    {title: 'Midnight at Bell Labs', bpm: 124, id: 'dennis'},
+    {title: 'Full Steam Ahead', bpm: 120, id: 'grace'},
+    {title: 'Canal Exceptions', bpm: 138, id: 'guido'},
+    {title: 'Helsinki Hardcore', bpm: 152, id: 'linus'},
+    {title: 'Sea of Tranquility', bpm: 126, id: 'margaret'}
+  ];
+  // The six opponent cuts are in roster order, independent of the tour order.
+  const opponents = album.filter(cut => cut.id);
+  function arrange(id, play) {
+    const cut = opponents.find(cut => cut.id === id);
+    if (!cut || cut.play || typeof play !== 'function') throw Error('Invalid arrangement: ' + id);
+    cut.play = play;
+  }
+  // The sleeve and the sequencer use the same running order.
+  const mixes = [1, 2, 3].flatMap(round => [{round, low: false}, {round, low: true}]);
+  let choice = 0, variation = 0, liveMix = null;
+  function mix(song) {
+    Object.assign(song, liveMix || mixes[variation]);
+  }
+  function audition(row, version = 0) {
+    if (name !== 'soundtrack' || !album[row] || !mixes[version]) return;
+    // Only a health toggle shares the playhead. A new round or replay starts at zero.
+    const keepBeat = row === choice && version !== variation && track?.round === mixes[version].round;
+    choice = row;
+    variation = version;
+    if (keepBeat) mix(track);
+    else startScene();
+  }
+  function meter(data) {
+    if (track?.analyser && !muted && musicLevel && ac.state === 'running')
+      track.analyser.getByteFrequencyData(data);
+    else data.fill(0);
+  }
   function startScene() {
     if (!ac) return;
     const t = ac.currentTime;
     if (track) {
       fade(0, t, .041);
     }
-    const s = name === 'fight' || name === 'versus' ? bouts[index] : name === 'bonus' ? bonus :
-      name === 'select' ? pick : name === 'ending' || name === 'win' ? ending : home;
+    const cut = name === 'soundtrack' ? album[choice] :
+      liveMix && opponents[index].play ? opponents[index] : null;
+    const scene = cut?.original || name;
+    const s = scene === 'fight' || scene === 'versus' ? bouts[index] : scene === 'bonus' ? bonus :
+      scene === 'select' ? pick : scene === 'ending' || scene === 'win' ? ending : home;
     const main = gain(duck, 0);
-    track = {main, b: buses(main, scoreSpace), s, scene: name, stage: index, dt: 15 / s.bpm, next: t + .026, step: 0};
+    track = {main, b: buses(main, scoreSpace), s, scene, stage: index, dt: 15 / (cut || s).bpm,
+      next: t + .026, step: 0, play: cut && !cut.original ? cut.play : pulse};
+    if (cut) mix(track);
+    if (name === 'soundtrack') {
+      track.analyser = ac.createAnalyser();
+      track.analyser.fftSize = 1024;
+      track.analyser.maxDecibels = -18;
+      track.analyser.minDecibels = -83;
+      track.analyser.smoothingTimeConstant = .74;
+      main.connect(track.analyser);
+    }
     fade(paused ? .23 : 1, t, .036);
     schedule();
   }
@@ -365,11 +432,11 @@
     }
   }
   function schedule() {
-    if (!ac || !track || muted || ac.state === 'closed') return;
+    if (!ac || !track?.play || muted || ac.state === 'closed') return;
     const t = ac.currentTime;
     if (track.next < t - .045) track.next = t + .008;
     while (track.next < t + .148) {
-      pulse(track, track.step++, track.next);
+      track.play(track, track.step++, track.next, synth);
       track.next += track.dt;
     }
   }
@@ -656,7 +723,8 @@
         break;
     }
   }
-  function scene(next, ix = 0) {
+  function scene(next, ix = 0, round = 0, low = false) {
+    if (next === 'soundtrack') choice = variation = 0;
     if (next === 'settings') next = 'menu';
     if (next === 'initials') next = 'ending';
     if (next === 'menu' || next === 'pause') hush();
@@ -668,7 +736,15 @@
     paused = isPause;
     if (paused) return;
     const n = Math.abs(ix | 0) % 6;
-    if (name === next && index === n) return;
+    // Only numbered fights use the album. Move Lab has no opponent round.
+    // Retain the mix even before audio unlocks; pause leaves it untouched.
+    const nextMix = next === 'fight' && round ? mixes.find(m => m.round === round && m.low === low) : null;
+    const keepBeat = name === next && index === n && liveMix?.round === nextMix?.round;
+    liveMix = nextMix;
+    if (keepBeat) {
+      if (liveMix && track) mix(track);
+      return;
+    }
     name = next;
     index = n;
     // The intro and menu are two arrangements of the home theme. Keep the
@@ -708,7 +784,7 @@
     if (ac) ramp(output, muted ? 0 : .8);
   }
   window.music = Object.freeze({
-    unlock, scene, fx, mute, setLevels, loadVoices,
+    unlock, scene, fx, mute, setLevels, loadVoices, album, mixes, arrange, audition, meter,
     get running() { return ac?.state === 'running'; }
   });
 })();

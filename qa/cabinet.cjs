@@ -1,10 +1,15 @@
 // Input, state and persistence checks without a browser. The Canvas isn't drawn.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const source=['core','combat','coach','circuit','arcade','secrets','cabinet','app']
+const cabinet={window:{}};
+require('node:vm').runInNewContext(fs.readFileSync('dist/sound.js','utf8'),cabinet);
+const {album,mixes}=cabinet.window.music;
+assert.equal(mixes.map(({round,low})=>(low?'L':'R')+round).join(' '),'R1 L1 R2 L2 R3 L3');
+const source=['core','combat','coach','circuit','arcade','secrets','cabinet','soundtrack','app']
  .map(s=>fs.readFileSync('dist/'+s+'.js','utf8')).join('\n');
 function boot(localStorage,checks,audio='allowed'){
  const events={},addEventListener=(s,f)=>events[s]=f;
  const music={running:audio==='allowed',attempts:0,unlock(){this.attempts++},mute(){},fx(){},scene(){},setLevels(...levels){this.levels=levels}};
+ music.album=album;music.mixes=mixes;music.audition=(row,mix)=>music.last=[row,mix];
  const window={music,addEventListener,AudioContext:audio!=='missing'},document={querySelector:()=>({style:{},getContext(){}})};
  const Image=class {},devicePixelRatio=1,innerWidth=1280,innerHeight=720;
  const matchMedia=()=>({matches:false}),requestAnimationFrame=()=>{},warm=()=>{};
@@ -28,6 +33,24 @@ for(const audio of ['allowed','blocked','missing'])boot(null,`
  key('NumpadEnter');assert.equal(mode,'select');
 `,audio);
 boot(null,"age=3;key('KeyM');assert.equal(mode,'intro');assert.equal(age,3);assert(!muted)",'blocked');
+boot(null,`
+ key('Space');selected=5;
+ key('ArrowUp');key('ArrowUp');key('Enter');
+ assert.equal(mode,'soundtrack');assert.equal(jukebox.row,0);
+ for(let i=0;i<9;i++){
+  assert.equal(jukebox.row,i);assert.equal(jukebox.version,0);
+  key('ArrowLeft');assert.equal(jukebox.version,i<3?0:5);
+  for(let v=0;v<(i<3?1:6);v++){
+   key('ArrowRight');key('Enter');
+   assert.deepEqual(music.last,[i,v]);
+  }
+  key('ArrowDown')
+ }
+ assert.equal(jukebox.row,0);assert.equal(selected,5);
+ key('Escape');assert.equal(menuOpts[menuPos],'SOUNDTRACK');
+ key('ArrowDown');key('Enter');assert.equal(mode,'settings');
+ key('Escape');assert.equal(menuOpts[menuPos],'SETTINGS');
+`);
 const store={
  sc64:'4000',drill:'untouched',getItem(k){return this[k]??null},
  setItem(k,v){this[k]=v},removeItem(k){delete this[k]}
@@ -88,6 +111,32 @@ boot(null,`
  score=10;change('lose');key('Escape');key('Escape');assert.equal(highScores[0].score,10);
 `);
 boot(null,`
+ // One score per opponent, not a second start for the player's fighter.
+ const cues=[];
+ music.scene=(...args)=>cues.push(args);
+ coached=true;
+ assert.equal(album.filter(cut=>cut.id).map(cut=>cut.id).join(),ids.join());
+ for(enemy=0;enemy<6;enemy++){
+  selected=(enemy+1)%6;
+  rounds=[0,0];
+  for(round=1;round<=3;round++){
+   cues.length=0;startFight();bell=0;
+   assert.deepEqual(cues,[['fight',enemy,round,false]]);
+   const [a,b]=heroes;
+   const tick=()=>fightStep(1/120);
+   b.hp=26;tick();assert.equal(cues.length,1);
+   b.hp=25;tick();tick();assert.equal(cues.length,2);
+   assert.deepEqual(cues.at(-1),['fight',enemy,round,true]);
+   a.hp=19;b.hp=50;tick();assert.equal(cues.length,2);
+   togglePause();togglePause();assert.deepEqual(cues.at(-1),['fight',enemy,round,true]);
+   a.hp=26;tick();assert.deepEqual(cues.at(-1),['fight',enemy,round,false]);
+   a.hp=23;tick();assert.deepEqual(cues.at(-1),['fight',enemy,round,true]);
+   a.hp=100;tick();
+   b.hp=0;tick();assert.deepEqual(cues.at(-1),['fight',enemy,round,false]);
+  }
+ }
+`);
+boot(null,`
  // Exercise the real pre-fight clock without rendering the map or playing a match.
  let trip;
  flightMap=(from,to,t)=>{trip=[from,to,t]};
@@ -113,4 +162,4 @@ boot(null,`
   assert.equal(mode,'ending')
  }
 `);
-console.log('PASS: cabinet controls, storage, mix, coach, initials, reset and all 30 campaign routes');
+console.log('PASS: cabinet controls, storage, soundtrack, 36 live mixes, coach, initials, reset and all 30 campaign routes');

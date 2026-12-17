@@ -125,7 +125,8 @@ function hud(){
  poly([16,23,591,23,569,82,87,82,64,110,15,110],ink);
  rect(91,32,492,39,'#451535');
  rect(91,32,f.bar*4.92,39,hot);
- rect(91,32,hp*4.92,39,grad(0,32,0,71,snow,hp<26?hot:gold,hp<26?'#a7114d':'#ff8828'));
+ const red=lowHealth(hp);
+ rect(91,32,hp*4.92,39,grad(0,32,0,71,snow,red?hot:gold,red?'#a7114d':'#ff8828'));
  for(let j=1;j<10;j++)rect(91+49.2*j,32,2,38,'#340c2266');
  rect(20,26,77,78,color[i]);faceAt(i,20,26,77,78,true);
  for(let j=0;j<2;j++){circle(545-j*26,102,11,ink);circle(545-j*26,102,7,rounds[p]>j?gold:'#5a426c')}

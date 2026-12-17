@@ -562,5 +562,5 @@
     }
     c.restore();
   }
-  window.bonus = Object.freeze({init,key,tick,draw});
+  window.bonus = Object.freeze({init,key,tick,draw,rubberDuck});
 })();
