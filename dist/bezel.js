@@ -119,15 +119,13 @@ function artTrim(d,cy,h){
  txt('ROUTE  '+String(route+1).padStart(2,'0')+' / '+routes.length,883,y-148*u,45*u,cyan,'center',638,4,'mono');
  txt(r.name.toUpperCase(),883,y-48*u,81*u,gold,'center',656,8);
  let pose={N:'Neutral',A:'Air',G:'Guard',C:'Cast',V:'Victory I',Y:'Victory II',Z:'Victory III',H:'Hit',F:'Fallen'};
- txt(pose[r.from]+' → '+pose[r.to],883,y+48*u,53*u,snow,'center',637,5);
+ txt(pose[routeFrom(r)]+' → '+pose[r.to],883,y+48*u,53*u,snow,'center',637,5);
  let status=hasTake(r.key)?'MOTION':motion?.clips[r.key]?'LOADING…':'ENDPOINTS';
  txt(Math.round(duration*1000)+' ms  •  '+status,883,y+139*u,42*u,cyan,'center',648,4,'mono');
  let row=cy-216*h,n=times.length;
- times.forEach(([name],i)=>trimButton(62+(i+.5)*767/n,row,767/n-18,132*h,name,()=>{
-  variant=i;routeT=time;sfx('cursor')
- },variant===i));
+ times.forEach(([name],i)=>trimButton(62+(i+.5)*767/n,row,767/n-18,132*h,name,()=>setVariant(i),variant===i));
  if(!n)txt(names[selected].toUpperCase(),442,row,48*Math.sqrt(h),color[selected],'center',750,5);
- trimButton(1037,row,375,132*h,half?'SPEED  ½×':'SPEED  1×',()=>{half=!half});
+ trimButton(1037,row,375,132*h,half?'SPEED  ½×':'SPEED  1×',mapSpeed);
  for(let step of [-1,1]){
   let next=routes[(route+step+routes.length)%routes.length],x=640+step*354;
   txt(next.name.toUpperCase(),x,cy+198*h,45*Math.sqrt(h),snow,'center',478,5);

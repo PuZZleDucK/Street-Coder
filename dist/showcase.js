@@ -3,7 +3,12 @@ function openArt(){selected=0;plate=0;change('showcase')}
 function galleryTabs(){const id=ids[selected];return plates[id]?[id==='ada'?'CARDS':'SIGNATURE','EMPTY HAND','PORTRAIT',...(joinBooks[id]?['ANCHOR MAP']:[])]:['PORTRAIT']}
 function galleryKey(k){
  if(k==='j'){moveLab.open(selected,false);return}
- if(plate===3){if(k==='back'){plate=0;return}if(k==='left'||k==='right')return setRoute(route+(k==='right'?1:-1))}
+ if(plate===3){
+  if(k==='back'){plate=0;return}
+  if(k==='left'||k==='right')return setRoute(route+(k==='right'?1:-1));
+  if(k==='l')return mapSpeed();
+  if(k==='k'){let n=castTimes(routes[route]).length;if(n)return setVariant((variant+1)%n)}
+ }
  if(k==='back'){change('menu');return}
  if(k==='left'||k==='right'){selected=(selected+(k==='left'?5:1))%6;plate=0}
  if(k==='go'||k==='up'||k==='down'){let n=galleryTabs().length;plate=(plate+(k==='up'?n-1:1))%n}

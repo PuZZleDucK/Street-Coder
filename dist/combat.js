@@ -14,6 +14,27 @@ const law={
 };
 const roles=['quick','special','super'];
 const victoryKeys=['victory','victory2','victory3'];
+const idleKeys=['idle','idle2','idle3'];
+// Cosmetic randomness must not advance the AI or the round winner's RNG.
+// Start anywhere, then draw uniformly from the other two at each seam.
+let idleSeed=globalThis.crypto?.getRandomValues?.(new Uint32Array(1))[0]||(Date.now()|1);
+function chooseIdle(previous){
+ idleSeed^=idleSeed<<13;idleSeed^=idleSeed>>>17;idleSeed^=idleSeed<<5;
+ let u=(idleSeed>>>0)/4294967296;
+ return previous==null?Math.floor(u*3):(previous+1+Math.floor(u*2))%3
+}
+function stepIdle(f,dt){
+ if(f.dummy)return;
+ if(f.act||f.guard||f.stun||f.walk||f.z||f.dash||clock-f.guardOff<law.G.out){
+  f.idleT=-1;return
+ }
+ if(f.idleT<0){f.idleT=0;f.idlePick=chooseIdle(f.idlePick);return}
+ f.idleT+=dt;
+ while(f.idleT>=law.N.idle-1e-9){
+  f.idleT=Math.max(0,f.idleT-law.N.idle);
+  f.idlePick=chooseIdle(f.idlePick)
+ }
+}
 function victoryOptions(i){
  const clips=typeof reels!=='undefined'&&reels[ids[i]]?.meta.clips;
  return victoryKeys.filter((key,n)=>!n||clips?.[key])
@@ -26,7 +47,7 @@ try{best=+localStorage.sc64||0}catch{}
 let heroes,shots,flashes,bell,timer,shock,freeze,endTimer,win,clock,chain,ai,impact,superCut,doneBonus;
 let keys=new Set(),buffer=[],lastMove=['',-1],held=new Set(),rounds=[0,0],round=1;
 function player(i,p){
- return {i,p,guardOff:-1,lastAbsorb:-1,idleAt:0,x:p?975:305,z:0,vel:0,speed:0,dir:p?-1:1,hp:100,bar:100,meter:practice?100:36,act:null,stun:0,guard:false,parry:0,reGuard:0,flash:0,dash:0,delay:0,dashDir:0,heat:0,shield:0,repeats:0,lastN:-1,stride:0,walkMix:0,power:0,marks:0,drag:0,slow:0,walk:false,combo:0,since:1,pose:null,action:'',label:0,except:0,pulse:0}
+ return {i,p,guardOff:-1,lastAbsorb:-1,idleT:0,idlePick:chooseIdle(),x:p?975:305,z:0,vel:0,speed:0,dir:p?-1:1,hp:100,bar:100,meter:practice?100:36,act:null,stun:0,guard:false,parry:0,reGuard:0,flash:0,dash:0,delay:0,dashDir:0,heat:0,shield:0,repeats:0,lastN:-1,stride:0,walkMix:0,power:0,marks:0,drag:0,slow:0,walk:false,combo:0,since:1,pose:null,action:'',label:0,except:0,pulse:0}
 }
 function startRun(){
  coached=false;
@@ -376,11 +397,10 @@ function tickFighter(f,o,dt){
  f.vel-=dt*3140;f.z=Math.max(0,f.z+f.vel*dt);
  if(!f.z){f.vel=0;f.takeoff=null;flash('dust',f.x,588,snow,.32)}
  }
- if(f.act||f.guard||f.stun||f.walk||f.z||f.dash)f.idleAt=clock;
  if(practice&&!f.dummy&&!o.dummy){if(!f.p)f.meter=100;f.heat=0;if(o.since>1.72)f.hp=100}
 }
 function fightStep(dt){
- if(bell>0){bell-=dt;if(bell<=0)sfx('go');return}
+ if(bell>0){for(let f of heroes)stepIdle(f,dt);bell-=dt;if(bell<=0)sfx('go');return}
  if(endTimer){
  let loser=heroes[win?1:0];
  if(endTimer<loser.floorAt&&endTimer+dt>=loser.floorAt)sfx('landed',loser.x/640-1,loser.i);
@@ -411,7 +431,9 @@ function fightStep(dt){
    f.walk=travel>.0001;
    f.stride+=TAU*travel*sign*f.dir/225
   }
-  f.walkMix=clamp(f.walkMix+(f.walk?dt:-dt)/.08)
+  f.walkMix=clamp(f.walkMix+(f.walk?dt:-dt)/.08);
+  // Blocked travel is idle, even when a direction is still held.
+  stepIdle(f,dt)
  }
  let flying=shots;shots=[];
  const keep=flying.filter((s,j)=>{

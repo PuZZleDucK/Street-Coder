@@ -245,7 +245,7 @@ const moveLab=(()=>{
   if(lab.half)dt*=.5;
   for(let left=dt;left>1e-8;left-=1/120){
    const [a,b]=heroes;
-   if(endTimer>1.68||lab.watching&&!endTimer&&clock>=lab.row.span||!lab.passed&&clock>=trial.reset){
+   if(endTimer>2.16||lab.watching&&!endTimer&&clock>=lab.row.span||!lab.passed&&clock>=trial.reset){
     first=true;choose(lab.index+(lab.watching&&lab.playAll?1:0));return
    }
    if(!endTimer&&freeze<=0&&superCut<=0)while(events.length&&events[0].t<=clock+.00001){

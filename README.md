@@ -18,7 +18,9 @@ Open [localhost:8876](http://127.0.0.1:8876/). To play on your LAN, replace the 
 
 Press **M** or tap **Enable Sound** to hear the opening without skipping it. Enter, click or touch elsewhere to skip. Arrows and Enter or touch choose a fighter. Beat five opponents in first-to-two-round matches. Score extra points in the bug and server stages, in between matches. On a lost match, retry at the previous checkpoint. The high score is stored locally in that browser.
 
-Each fighter has three victory animations. When a round ends by knockout or timeout, the winner rolls one of the three with equal odds. A pose can repeat in the next round.
+Each fighter has three ready stances in motion. At each idle loop the game randomly chooses one of the other two. When a round ends by knockout or timeout, the winner rolls one of three celebrations with equal odds. The winning gesture and the fallen fighter's breathing continue until the cut.
+
+In **Artwork → Anchor Map**, choose **Idle** and select **I / II / III** to compare the cycles. **K.O.** and **Win I / II / III** play the entire movement (**FULL**) or just its repeating finish (**LOOP**). Tap a choice or press **K** to cycle, **L** for slow motion.
 
 * Arrows or WASD: move, jump, guard. Double tap left/right to dash. Time a fresh guard just before contact to send a packet back.
 * J: cast. K: language-specific skill. L: ultimate at MAX. Enter a higher move just after a release to cancel recovery into a chain. Watch the thin heat line under the meter; guard or reposition to cool down. Four repeated hits can trigger a short defensive firewall. Change range or timing if a rival reads your moves. Steer in the air to avoid a predicted landing.
@@ -49,7 +51,7 @@ The [animation guide](CHARACTER-ANIMATION-v2.md) explains the green-screen workf
 Optional checks use Node.js without any additional packages:
 
     node qa/rules.cjs
-    node qa/joins.cjs --all-victories
+    node qa/joins.cjs --all-victories --all-loops
     node qa/movelab/facing.cjs
     node qa/movelab/cadence.cjs --all-victories
 

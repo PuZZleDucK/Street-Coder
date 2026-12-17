@@ -104,6 +104,8 @@ function releaseKey(k){if(mode!=='lab'||!moveLab.watching)keys.delete(k)}
 const pointers=new Map();
 let buttonList=[['left','←',65,629],['right','→',227,629],['up','↑',145,573],['down','↓',145,676],['j','J',1005,668],['k','K',1105,641],['l','L',1203,648]];
 function drawButtons(){
+ // Round results ignore inputs. Clear the deck so the fallen body stays visible.
+ if(mode==='fight'&&endTimer)return;
  for(let [k,str,x,y] of buttons()){
  let r=buttonRadius();
  let col=keys.has(k)?gold:'#14112fd6';
@@ -111,6 +113,7 @@ function drawButtons(){
  }
 }
 function pointerKey(x,y){
+ if(mode==='fight'&&endTimer)return null;
  if((mode!=='fight'&&!(mode==='lab'&&moveLab.interactive))||!touch&&layout()[3]/layout()[1]<145)return null;
  let closest=null,d=buttonRadius()+7;
  for(let [k,,u,v] of buttons()){
